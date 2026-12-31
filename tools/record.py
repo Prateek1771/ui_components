@@ -45,6 +45,9 @@ PLAN = {
     "wearecasey-menu": [("wait", .5), ("click", ".nav-toggler"), ("wait", 3.5), ("click", ".nav-toggler"), ("wait", 3.5)],
     "zentry-hover-animation": [("hovers", ".spot", 3, 2), ("wait", .5)],
     "confetti-burst": [("hovers", ".logo-container", 1, 3), ("moveto", .1, .1), ("hovers", ".logo-container", 1, 3)],
+    "pocket": [("moveto", .40, .52), ("moveto", .62, .62), ("moveto", .5, .7), ("wait", .3), ("clickxy", .5, .7), ("wait", 2.0),
+               ("press", "ArrowDown"), ("wait", 1.7), ("moveto", .6, .6), ("moveto", .5, .7), ("clickxy", .5, .7), ("wait", 2.0),
+               ("press", "ArrowDown"), ("wait", 1.4), ("moveto", .42, .6), ("moveto", .5, .68), ("clickxy", .5, .68), ("wait", 2.0)],
     "flock": WANDER, "sticker": WANDER, "weight-hover": WANDER, "mosaic": WANDER,
     "gallery": [("drag", .3, .4, .7, .6), ("wait", 1.5), ("drag", .7, .6, .35, .3), ("wait", 2)],
     "gradient-card-trail": [("wait", 8)],
@@ -114,6 +117,7 @@ def act(page, step, pos):
     elif k == "wheel": wheel(page, *a)
     elif k == "scroll": wheel(page, a[0], page.evaluate("document.documentElement.scrollHeight-innerHeight"))
     elif k == "into": wheel(page, a[1], page.locator(a[0]).first.bounding_box()["y"])
+    elif k == "press": page.keyboard.press(a[0])
     elif k == "moveto": glide(page, W * a[0], H * a[1], .5, pos)
     elif k == "clickxy": glide(page, W * a[0], H * a[1], .4, pos); page.mouse.down(); page.mouse.up()
     elif k == "wander":

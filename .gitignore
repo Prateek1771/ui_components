@@ -23,3 +23,7 @@ tools/logs/
 # local source material (already extracted to components/)
 code_files/
 assets/samples/
+
+# editor and assistant settings
+.claude/
+.vscode/

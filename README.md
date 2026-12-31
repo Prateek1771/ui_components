@@ -1,6 +1,6 @@
 # UI Components
 
-56 animated web components: scroll effects, sliders, hover effects, menus, landing page reveals and page transitions. Each folder in `components/` is a standalone project.
+57 animated web components: scroll effects, sliders, hover effects, menus, landing page reveals and page transitions. Each folder in `components/` is a standalone project.
 
 ## Run a component
 
@@ -21,7 +21,7 @@ python -m http.server 8000
 
 - [Scroll animations](#scroll-animations) (20)
 - [Sliders and galleries](#sliders-and-galleries) (8)
-- [Hover and cursor effects](#hover-and-cursor-effects) (11)
+- [Hover and cursor effects](#hover-and-cursor-effects) (12)
 - [Menus and footers](#menus-and-footers) (6)
 - [Landing page reveals](#landing-page-reveals) (8)
 - [Page transitions](#page-transitions) (3)
@@ -115,9 +115,10 @@ python -m http.server 8000
 </tr>
 <tr>
 <td width="50%" valign="top"><a href="components/mosaic"><img src="assets/gifs/mosaic.gif" alt="Mosaic Hover demo" width="100%"></a><br><b><a href="components/mosaic">Mosaic Hover</a></b> <sub>Vite</sub><br>A photo breaks into rounded tiles around the cursor.</td>
-<td width="50%" valign="top"><a href="components/sticker"><img src="assets/gifs/sticker.gif" alt="Sticker Trail demo" width="100%"></a><br><b><a href="components/sticker">Sticker Trail</a></b> <sub>Next.js</sub><br>Moving the cursor flings stickers in its direction.</td>
+<td width="50%" valign="top"><a href="components/pocket"><img src="assets/gifs/pocket.gif" alt="Pocket demo" width="100%"></a><br><b><a href="components/pocket">Pocket</a></b> <sub>static</sub><br>Three island worlds you touch to burn, bloom or freeze into their other side; click to flip the whole page.</td>
 </tr>
 <tr>
+<td width="50%" valign="top"><a href="components/sticker"><img src="assets/gifs/sticker.gif" alt="Sticker Trail demo" width="100%"></a><br><b><a href="components/sticker">Sticker Trail</a></b> <sub>Next.js</sub><br>Moving the cursor flings stickers in its direction.</td>
 <td width="50%" valign="top"><a href="components/weight-hover"><img src="assets/gifs/weight-hover.gif" alt="Font-Weight Hover demo" width="100%"></a><br><b><a href="components/weight-hover">Font-Weight Hover</a></b> <sub>Vite</sub><br>Letters near the cursor lose weight and turn serif.</td>
 </tr>
 </table>
@@ -186,4 +187,4 @@ python tools/build_readme.py
 
 `tools/record.py` is written for Windows.
 
-Based on tutorials by Codegrid. See [CREDITS.md](CREDITS.md).
+All components except Pocket are based on tutorials by Codegrid. See [CREDITS.md](CREDITS.md).

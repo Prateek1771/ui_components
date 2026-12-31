@@ -44,6 +44,7 @@ zentry-hover-animation|Zentry Hover|Small dots in the text inflate into tilting 
 confetti-burst|Confetti Burst|Hovering the logo throws a burst of confetti.
 flock|Image Flock|A flock of images gathers around the cursor.
 mosaic|Mosaic Hover|A photo breaks into rounded tiles around the cursor.
+pocket|Pocket|Three island worlds you touch to burn, bloom or freeze into their other side; click to flip the whole page.
 sticker|Sticker Trail|Moving the cursor flings stickers in its direction.
 weight-hover|Font-Weight Hover|Letters near the cursor lose weight and turn serif.
 """,
@@ -71,6 +72,7 @@ next-clip-mask-page-transition|Clip-Mask Page Transition|The next page opens fro
 obsidianassembly-page-transition|Obsidian Assembly Block Reveal|Cream blocks cover the screen, then peel back on the new page.
 """}
 NOTE = {
+"pocket": "Opens directly in a browser, no server needed. Scroll, arrow keys or the dots change place. Copy, colours and edge styles are at the top of the main script; the art is embedded in the `ART` constant.\n\nThe island pictures were recovered from a reference video of someone else's design, so keep them for private use.",
 "next-clip-mask-page-transition": "**Fix applied:** `src/app/template.jsx` imports `unstable_ViewTransition`, the name Next.js 15.5.4 exports. With the original import every route returned a 500.",
 "obsidianassembly-page-transition": "**Assets added:** `public/img1.jpg` to `img3.jpg` were missing, so images from `assets/samples` are used as the hero backgrounds.",
 "oscuro-production-menu": "**Known issue:** once open, the menu covers its own toggle, so it cannot be closed with a click.",
@@ -116,7 +118,7 @@ for t, v in rows.items():
         pic = f'<a href="components/{n}"><img src="assets/gifs/{n}.gif" alt="{title} demo" width="100%"></a><br>' if img else ""
         cells.append(f'<td width="50%" valign="top">{pic}<b><a href="components/{n}">{title}</a></b> <sub>{kind}</sub><br>{desc}</td>')
         run = "python -m http.server 8000" if kind == "static" else "npm install\nnpm run dev"
-        parts = (f"# {title}", desc, f"![{title} demo](../../assets/gifs/{n}.gif)" if img else "", NOTE.get(n, ""), f"## Run\n\n```bash\n{run}\n```", CREDIT.format("../../"))
+        parts = (f"# {title}", desc, f"![{title} demo](../../assets/gifs/{n}.gif)" if img else "", NOTE.get(n, ""), f"## Run\n\n```bash\n{run}\n```", "" if n == "pocket" else CREDIT.format("../../"))
         open(p, "w", encoding="utf8", newline="\n").write("\n\n".join(x for x in parts if x) + "\n")
     out.append("<table>\n" + "\n".join("<tr>\n" + "\n".join(cells[i:i + 2]) + "\n</tr>" for i in range(0, len(cells), 2)) + "\n</table>\n")
 out.append("""## Re-recording the GIFs
@@ -130,6 +132,6 @@ python tools/build_readme.py
 
 `tools/record.py` is written for Windows.
 """)
-out.append(CREDIT.format("") + "\n")
+out.append(CREDIT.format("").replace("Based", "All components except Pocket are based") + "\n")
 open(os.path.join(ROOT, "README.md"), "w", encoding="utf8", newline="\n").write("\n".join(out))
 print(len(names), "components; missing GIFs:", missing)
