@@ -31,6 +31,7 @@ circular-image-gallery|Circular Image Gallery|A tilted ring of images that spins
 danielson-slider|Danielson Fanned Slider|An infinite deck of cards fanned like spilled Polaroids.
 detroit-paris-infinite-slider|DetroitParis Staircase Slider|An infinite strip whose slides grow like a staircase.
 glitchandgrit-infinite-slider|GlitchAndGrit Split Slider|An infinite slider split in half, each side moving the opposite way.
+opera|Opera|Choose a box or seat in a 3D opera house, glide down into it, take your ticket and raise the curtain.
 sleepless|Sleepless|A cut block of a city you turn like a clock; one full turn is a day, and a click dives into the street.
 gallery|3D Orb Gallery|A draggable globe of images that always face you.
 infinite-slider|Infinite 3D Slider|Cards fly past the camera while the next arrives from depth.
@@ -75,6 +76,7 @@ next-clip-mask-page-transition|Clip-Mask Page Transition|The next page opens fro
 obsidianassembly-page-transition|Obsidian Assembly Block Reveal|Cream blocks cover the screen, then peel back on the new page.
 """}
 NOTE = {
+"opera": "Opens directly in a browser. three.js and the fonts load from a CDN, so it needs a connection. The whole theatre, including the marble figure, is generated in code. Arrow keys move between seats; Escape gets up again.",
 "contact": "The fresco is a public-domain scan loaded from Wikimedia, with `fresco.jpg` as the fallback. Without a connection, serve the folder: browsers block reading pixels from local files, so the ID cards would have no effects.",
 "sleepless": "Opens directly in a browser. three.js and the fonts load from a CDN, so it needs a connection. Drag, scroll or use the arrow keys to turn it; click a label or district to dive; Escape flies back.",
 "touch-grass": "Opens directly in a browser, no server needed. Click the window, then scroll or use the arrow keys to walk on; Escape goes back to the desk. Text is in the `COPY` object, pictures are in the `ART` constant.\n\nThe pictures were recovered from a reference video of someone else's design, so keep them for private use.",
@@ -85,7 +87,7 @@ NOTE = {
 **dict.fromkeys(("buckssauce-landing-page-reveal", "grid-deformation-effect", "voltites-scroll-animation", "voyeurnverite-scroll-animation"),
  "**Added:** a `package.json`, so it now runs with `npm install && npm run dev`."),
 }
-OWN = ("pocket", "touch-grass", "sleepless", "contact")   # not from the tutorials
+OWN = ("pocket", "touch-grass", "sleepless", "contact", "opera")   # not from the tutorials
 CREDIT = "Based on tutorials by Codegrid. See [CREDITS.md]({}CREDITS.md)."
 rows = {t: [l.split("|") for l in b.strip().splitlines()] for t, b in G.items()}
 names = [r[0] for v in rows.values() for r in v]
@@ -139,6 +141,6 @@ python tools/build_readme.py
 
 `tools/record.py` is written for Windows.
 """)
-out.append(CREDIT.format("").replace("Based", "All components except Pocket, Touch Grass, Sleepless and Contact are based") + "\n")
+out.append(CREDIT.format("").replace("Based", "All components except Pocket, Touch Grass, Sleepless, Contact and Opera are based") + "\n")
 open(os.path.join(ROOT, "README.md"), "w", encoding="utf8", newline="\n").write("\n".join(out))
 print(len(names), "components; missing GIFs:", missing)

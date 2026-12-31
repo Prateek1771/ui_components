@@ -1,6 +1,6 @@
 # UI Components
 
-60 animated web components: scroll effects, sliders, hover effects, menus, landing page reveals and page transitions. Each folder in `components/` is a standalone project.
+61 animated web components: scroll effects, sliders, hover effects, menus, landing page reveals and page transitions. Each folder in `components/` is a standalone project.
 
 ## Run a component
 
@@ -20,7 +20,7 @@ python -m http.server 8000
 ## Contents
 
 - [Scroll animations](#scroll-animations) (21)
-- [Sliders and galleries](#sliders-and-galleries) (9)
+- [Sliders and galleries](#sliders-and-galleries) (10)
 - [Hover and cursor effects](#hover-and-cursor-effects) (13)
 - [Menus and footers](#menus-and-footers) (6)
 - [Landing page reveals](#landing-page-reveals) (8)
@@ -88,13 +88,14 @@ python -m http.server 8000
 </tr>
 <tr>
 <td width="50%" valign="top"><a href="components/glitchandgrit-infinite-slider"><img src="assets/gifs/glitchandgrit-infinite-slider.gif" alt="GlitchAndGrit Split Slider demo" width="100%"></a><br><b><a href="components/glitchandgrit-infinite-slider">GlitchAndGrit Split Slider</a></b> <sub>static</sub><br>An infinite slider split in half, each side moving the opposite way.</td>
+<td width="50%" valign="top"><a href="components/opera"><img src="assets/gifs/opera.gif" alt="Opera demo" width="100%"></a><br><b><a href="components/opera">Opera</a></b> <sub>static</sub><br>Choose a box or seat in a 3D opera house, glide down into it, take your ticket and raise the curtain.</td>
+</tr>
+<tr>
 <td width="50%" valign="top"><a href="components/sleepless"><img src="assets/gifs/sleepless.gif" alt="Sleepless demo" width="100%"></a><br><b><a href="components/sleepless">Sleepless</a></b> <sub>static</sub><br>A cut block of a city you turn like a clock; one full turn is a day, and a click dives into the street.</td>
-</tr>
-<tr>
 <td width="50%" valign="top"><a href="components/gallery"><img src="assets/gifs/gallery.gif" alt="3D Orb Gallery demo" width="100%"></a><br><b><a href="components/gallery">3D Orb Gallery</a></b> <sub>Vite</sub><br>A draggable globe of images that always face you.</td>
-<td width="50%" valign="top"><a href="components/infinite-slider"><img src="assets/gifs/infinite-slider.gif" alt="Infinite 3D Slider demo" width="100%"></a><br><b><a href="components/infinite-slider">Infinite 3D Slider</a></b> <sub>Vite</sub><br>Cards fly past the camera while the next arrives from depth.</td>
 </tr>
 <tr>
+<td width="50%" valign="top"><a href="components/infinite-slider"><img src="assets/gifs/infinite-slider.gif" alt="Infinite 3D Slider demo" width="100%"></a><br><b><a href="components/infinite-slider">Infinite 3D Slider</a></b> <sub>Vite</sub><br>Cards fly past the camera while the next arrives from depth.</td>
 <td width="50%" valign="top"><a href="components/oryzo"><img src="assets/gifs/oryzo.gif" alt="Oryzo Lens Slider demo" width="100%"></a><br><b><a href="components/oryzo">Oryzo Lens Slider</a></b> <sub>Vite</sub><br>A fixed centre frame swaps images as thumbnails track alongside.</td>
 </tr>
 </table>
@@ -196,4 +197,4 @@ python tools/build_readme.py
 
 `tools/record.py` is written for Windows.
 
-All components except Pocket, Touch Grass, Sleepless and Contact are based on tutorials by Codegrid. See [CREDITS.md](CREDITS.md).
+All components except Pocket, Touch Grass, Sleepless, Contact and Opera are based on tutorials by Codegrid. See [CREDITS.md](CREDITS.md).

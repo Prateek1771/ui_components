@@ -52,6 +52,8 @@ PLAN = {
                     ("press", "ArrowDown"), ("wait", .6), ("moveto", .69, .7), ("wait", 3.2)],
     "sleepless": [("load", 6.4), ("moveto", .7, .45), ("wait", .5), ("press", "ArrowRight"), ("wait", .6), ("press", "ArrowRight"), ("wait", .5), ("click", ".label:nth-of-type(5)"), ("wait", 4.6)],
     "contact": [("moveto", .48, .55), ("wait", 1), ("wheel", 6, 2500), ("moveto", .36, .47), ("moveto", .6, .5), ("moveto", .8, .4), ("wheel", .8, 700), ("wait", .8)],
+    "opera": [("wait", .4), ("moveto", .80, .36), ("wait", .5), ("moveto", .86, .47), ("wait", .3), ("moveto", .56, .74), ("moveto", .62, .72), ("wait", .3), ("click", "#take"), ("wait", 3.2),
+              ("click", "#raise"), ("wait", 2.6), ("click", "#glasses"), ("wait", 2.2)],
     "flock": WANDER, "sticker": WANDER, "weight-hover": WANDER, "mosaic": WANDER,
     "gallery": [("drag", .3, .4, .7, .6), ("wait", 1.5), ("drag", .7, .6, .35, .3), ("wait", 2)],
     "gradient-card-trail": [("wait", 8)],
