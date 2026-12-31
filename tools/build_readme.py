@@ -20,6 +20,7 @@ deal-cards|Deal Cards|Service cards are dealt from alternating sides into a stac
 discovermarket-sticky-cards|Discovermarket Sticky Cards|Sticky cards scale down as the next one slides over.
 flip|Perspective Flip|A card turns in 3D and opens into a fullscreen image.
 origami-unfold|Origami Unfold|Headline letters unfold along a crease, one at a time.
+contact|Contact|A machine tracks the two hands in the Creation of Adam and closes the gap as you scroll, until they spark.
 pebble|Pebble|A dot grows into coloured rings that open the next section.
 prismatic|Prismatic Lens|Images bend and split into colour as they scroll through a WebGL lens.
 timeline|SVG Timeline|A line snakes down the page and springs each service open as it arrives.
@@ -30,6 +31,7 @@ circular-image-gallery|Circular Image Gallery|A tilted ring of images that spins
 danielson-slider|Danielson Fanned Slider|An infinite deck of cards fanned like spilled Polaroids.
 detroit-paris-infinite-slider|DetroitParis Staircase Slider|An infinite strip whose slides grow like a staircase.
 glitchandgrit-infinite-slider|GlitchAndGrit Split Slider|An infinite slider split in half, each side moving the opposite way.
+sleepless|Sleepless|A cut block of a city you turn like a clock; one full turn is a day, and a click dives into the street.
 gallery|3D Orb Gallery|A draggable globe of images that always face you.
 infinite-slider|Infinite 3D Slider|Cards fly past the camera while the next arrives from depth.
 oryzo|Oryzo Lens Slider|A fixed centre frame swaps images as thumbnails track alongside.
@@ -45,6 +47,7 @@ confetti-burst|Confetti Burst|Hovering the logo throws a burst of confetti.
 flock|Image Flock|A flock of images gathers around the cursor.
 mosaic|Mosaic Hover|A photo breaks into rounded tiles around the cursor.
 pocket|Pocket|Three island worlds you touch to burn, bloom or freeze into their other side; click to flip the whole page.
+touch-grass|Touch Grass|Reach through a glowing desk window into a meadow; your hand turns to glass and parts the grass.
 sticker|Sticker Trail|Moving the cursor flings stickers in its direction.
 weight-hover|Font-Weight Hover|Letters near the cursor lose weight and turn serif.
 """,
@@ -72,6 +75,9 @@ next-clip-mask-page-transition|Clip-Mask Page Transition|The next page opens fro
 obsidianassembly-page-transition|Obsidian Assembly Block Reveal|Cream blocks cover the screen, then peel back on the new page.
 """}
 NOTE = {
+"contact": "The fresco is a public-domain scan loaded from Wikimedia, with `fresco.jpg` as the fallback. Without a connection, serve the folder: browsers block reading pixels from local files, so the ID cards would have no effects.",
+"sleepless": "Opens directly in a browser. three.js and the fonts load from a CDN, so it needs a connection. Drag, scroll or use the arrow keys to turn it; click a label or district to dive; Escape flies back.",
+"touch-grass": "Opens directly in a browser, no server needed. Click the window, then scroll or use the arrow keys to walk on; Escape goes back to the desk. Text is in the `COPY` object, pictures are in the `ART` constant.\n\nThe pictures were recovered from a reference video of someone else's design, so keep them for private use.",
 "pocket": "Opens directly in a browser, no server needed. Scroll, arrow keys or the dots change place. Copy, colours and edge styles are at the top of the main script; the art is embedded in the `ART` constant.\n\nThe island pictures were recovered from a reference video of someone else's design, so keep them for private use.",
 "next-clip-mask-page-transition": "**Fix applied:** `src/app/template.jsx` imports `unstable_ViewTransition`, the name Next.js 15.5.4 exports. With the original import every route returned a 500.",
 "obsidianassembly-page-transition": "**Assets added:** `public/img1.jpg` to `img3.jpg` were missing, so images from `assets/samples` are used as the hero backgrounds.",
@@ -79,6 +85,7 @@ NOTE = {
 **dict.fromkeys(("buckssauce-landing-page-reveal", "grid-deformation-effect", "voltites-scroll-animation", "voyeurnverite-scroll-animation"),
  "**Added:** a `package.json`, so it now runs with `npm install && npm run dev`."),
 }
+OWN = ("pocket", "touch-grass", "sleepless", "contact")   # not from the tutorials
 CREDIT = "Based on tutorials by Codegrid. See [CREDITS.md]({}CREDITS.md)."
 rows = {t: [l.split("|") for l in b.strip().splitlines()] for t, b in G.items()}
 names = [r[0] for v in rows.values() for r in v]
@@ -118,7 +125,7 @@ for t, v in rows.items():
         pic = f'<a href="components/{n}"><img src="assets/gifs/{n}.gif" alt="{title} demo" width="100%"></a><br>' if img else ""
         cells.append(f'<td width="50%" valign="top">{pic}<b><a href="components/{n}">{title}</a></b> <sub>{kind}</sub><br>{desc}</td>')
         run = "python -m http.server 8000" if kind == "static" else "npm install\nnpm run dev"
-        parts = (f"# {title}", desc, f"![{title} demo](../../assets/gifs/{n}.gif)" if img else "", NOTE.get(n, ""), f"## Run\n\n```bash\n{run}\n```", "" if n == "pocket" else CREDIT.format("../../"))
+        parts = (f"# {title}", desc, f"![{title} demo](../../assets/gifs/{n}.gif)" if img else "", NOTE.get(n, ""), f"## Run\n\n```bash\n{run}\n```", "" if n in OWN else CREDIT.format("../../"))
         open(p, "w", encoding="utf8", newline="\n").write("\n\n".join(x for x in parts if x) + "\n")
     out.append("<table>\n" + "\n".join("<tr>\n" + "\n".join(cells[i:i + 2]) + "\n</tr>" for i in range(0, len(cells), 2)) + "\n</table>\n")
 out.append("""## Re-recording the GIFs
@@ -132,6 +139,6 @@ python tools/build_readme.py
 
 `tools/record.py` is written for Windows.
 """)
-out.append(CREDIT.format("").replace("Based", "All components except Pocket are based") + "\n")
+out.append(CREDIT.format("").replace("Based", "All components except Pocket, Touch Grass, Sleepless and Contact are based") + "\n")
 open(os.path.join(ROOT, "README.md"), "w", encoding="utf8", newline="\n").write("\n".join(out))
 print(len(names), "components; missing GIFs:", missing)

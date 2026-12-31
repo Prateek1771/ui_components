@@ -48,6 +48,10 @@ PLAN = {
     "pocket": [("moveto", .40, .52), ("moveto", .62, .62), ("moveto", .5, .7), ("wait", .3), ("clickxy", .5, .7), ("wait", 2.0),
                ("press", "ArrowDown"), ("wait", 1.7), ("moveto", .6, .6), ("moveto", .5, .7), ("clickxy", .5, .7), ("wait", 2.0),
                ("press", "ArrowDown"), ("wait", 1.4), ("moveto", .42, .6), ("moveto", .5, .68), ("clickxy", .5, .68), ("wait", 2.0)],
+    "touch-grass": [("moveto", .5, .44), ("wait", .5), ("clickxy", .5, .44), ("wait", 2.1), ("moveto", .4, .72), ("moveto", .66, .72), ("moveto", .5, .66),
+                    ("press", "ArrowDown"), ("wait", .6), ("moveto", .69, .7), ("wait", 3.2)],
+    "sleepless": [("load", 6.4), ("moveto", .7, .45), ("wait", .5), ("press", "ArrowRight"), ("wait", .6), ("press", "ArrowRight"), ("wait", .5), ("click", ".label:nth-of-type(5)"), ("wait", 4.6)],
+    "contact": [("moveto", .48, .55), ("wait", 1), ("wheel", 6, 2500), ("moveto", .36, .47), ("moveto", .6, .5), ("moveto", .8, .4), ("wheel", .8, 700), ("wait", .8)],
     "flock": WANDER, "sticker": WANDER, "weight-hover": WANDER, "mosaic": WANDER,
     "gallery": [("drag", .3, .4, .7, .6), ("wait", 1.5), ("drag", .7, .6, .35, .3), ("wait", 2)],
     "gradient-card-trail": [("wait", 8)],
@@ -172,6 +176,7 @@ def record(browser, name):
             d.style.cssText='position:fixed;right:0;bottom:0;width:1px;height:1px;z-index:2147483647;pointer-events:none';document.documentElement.appendChild(d);
             (function f(){d.style.background=n++%2?'#000':'#010101';requestAnimationFrame(f)})()})""")
         page.reload(wait_until="commit"); cdp.send("Page.startScreencast", start); page.wait_for_timeout(steps[0][1] * 1000)
+        for s in steps[1:]: act(page, s, pos)
     else:
         cdp.send("Page.startScreencast", start)
         for s in steps: act(page, s, pos)
@@ -187,7 +192,7 @@ def to_gif(frames, end, out):
                 nxt = frames[i + 1][0] if i + 1 < len(frames) else max(end, ts + .05)
                 l.write(f"file '{i:05}.jpg'\nduration {max(nxt - ts, .001):.4f}\n")
             l.write(f"file '{i:05}.jpg'\n")                     # concat ignores the last duration otherwise
-        for w, fps in ((640, 15), (560, 12), (480, 10)):       # step down until it is a sane size for a README
+        for w, fps in ((640, 15), (560, 12), (480, 10), (400, 8)):       # step down until it is a sane size for a README
             vf = f"fps={fps},scale={w}:-2:flags=lanczos,split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle"
             subprocess.run([FFMPEG, "-y", "-loglevel", "error", "-f", "concat", "-i", os.path.join(t, "l.txt"), "-vf", vf, out], check=True)
             if os.path.getsize(out) < 6e6: break

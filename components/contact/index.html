@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CONTACT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Archivo:wdth,wght@125,500..600&display=swap">
+<style>
+  * { margin: 0; box-sizing: border-box; }
+  html { background: #050505; color: #f3ede1; }
+  body { height: 500vh; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100vh; display: block; }
+  canvas.over { cursor: none; }
+  .read { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+</style>
+</head>
+<body>
+<div class="read"><h1>CONTACT</h1><p>A detail of Michelangelo's Creation of Adam. As you scroll, a tracking machine closes the gap between the two index fingers until they spark.</p></div>
+<canvas id="c" aria-hidden="true"></canvas>
+<script>
+// ───────────── SETUP ─────────────
+const IMG_URL = "https://upload.wikimedia.org/wikipedia/commons/5/5b/Michelangelo_-_Creation_of_Adam_%28cropped%29.jpg", IMG_LOCAL = "fresco.jpg";
+const COPY = { title: "CONTACT", place: "CAPPELLA SISTINA  ·  ROMA", mark: "Nº 028", work: ["LA CREAZIONE DI ADAMO", "MICHELANGELO BUONARROTI  ·  1508—1512"], locked: ["SUBJ_01 ADAM  ·  SUBJ_02 GOD", "LOCKED ON INDEX FINGERS"], cloud: "DEUS", cloudTag: "SUBJ 02  ·  DEUS  ·  0.9962", end: "MATCH  ·  HUMAN  ·  0.9999" };
+// everything below is in source pixels of the 3524 x 1599 scan
+const TIP_A = [1326.3, 734.1], TIP_G = [1341.9, 721.6], WRIST_A = [1187.2, 674.7], WRIST_G = [1491.9, 704.4], TOUCH = [1334, 728];
+const CARDS = [[330, 530, 505, 735, "SUBJ 01 · ADAMO"], [360, 560, 480, 680, "UNVERIFIED"], [1960, 240, 2160, 500, "SUBJ 02 · DEUS"], [1972, 345, 2062, 405, "OBJ 0417"], [1150, 640, 1330, 770, "MATCH 0.9731"], [1340, 680, 1545, 815, "SUBJ 02 · MANUS"], [3200, 150, 3480, 420, "SIGNAL · LOST"]];
+const LOCKS = [[TIP_A, "LOCK · ADAMO · TIP"], [TIP_G, "LOCK · DEUS · TIP"], [WRIST_A, "LOCK · ADAMO · CARPUS"], [WRIST_G, "LOCK · DEUS · CARPUS"]];
+const WIDE = 850;   // source px across the screen once full-bleed; 550 fills it with just the two hands
+const GAP = 0.0342, IVORY = "#f3ede1", INK = "#0e0c0a", GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&@?";
+
+// ───────────── HELPERS ─────────────
+const cv = document.getElementById("c"), g = cv.getContext("2d"), still = matchMedia("(prefers-reduced-motion: reduce)");
+const clamp = (v, a = 0, b = 1) => Math.min(Math.max(v, a), b), lerp = (a, b, t) => a + (b - a) * t, sine = (u) => (1 - Math.cos(Math.PI * clamp(u))) / 2, R = (a = 1, b) => (b === undefined ? Math.random() * a : a + Math.random() * (b - a)), pick = (a) => a[Math.floor(Math.random() * a.length)];
+const rng = (s) => () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const rgba = (r, gg, b, a) => `rgba(${r},${gg},${b},${a})`, surface = (w, h) => { const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
+const font = (px, w = 500) => { g.font = `${w} ${px}px Archivo, sans-serif`; if ("fontStretch" in g) g.fontStretch = "expanded"; };
+function text(s, x, y, { px = 11.25, w = 500, track = 3.4, align = "left", colour = IVORY, alpha = 1, halo = 0 } = {}) {
+  font(px * k, w); g.letterSpacing = `${track * k}px`; g.textAlign = "left"; g.fillStyle = colour; const a = g.globalAlpha; g.globalAlpha = a * alpha; const width = g.measureText(s).width - track * k; if (align === "right") x -= width; if (align === "center") x -= width / 2;
+  if (halo) { g.shadowColor = "rgba(255,220,174,.55)"; g.shadowBlur = halo * dpr; } g.fillText(s, x, y); g.shadowBlur = 0; g.globalAlpha = a; return width;
+}
+
+// ───────────── STATE ─────────────
+let img, W, H, k, ox, oy, dpr, t0 = 0, now = 0, fr = 0, acc = 0, p = 0;
+let band, hero, view, mouse = null, speed = 0, lastMouse = null, lock = null;
+const X = (p) => (p[0] - view.cx) * view.s + view.x, Y = (p) => (p[1] - view.cy) * view.s + view.y, at = (p) => [X(p), Y(p)];
+let boxes = [0, 1].map(() => ({ jx: 0, jy: 0, jw: 0, jh: 0, off: 0, corner: 0, conf: 0.9944, next: 0 })), ids = [579412, 572301], idAt = 3, mos = [true, true, true, false], column = [], colAt = 0, cross = [], cards = [], flashes = [], strips = [], stripAt = -9, stripLife = 0, titleCut = 6, titleStrips = [], eventAt = 1.4, readout = false, glitchFrom = 0.95, glitchTo = 1.35, roll = "", rollAt = 0;
+const points = Array.from({ length: 9 }, () => [R(0.38, 0.62), R(0.62, 0.92), R(6.28), R(6.28)]), rays = Array.from({ length: 10 }, () => [R(6.283), R(180, 600), R(1.8, 3.6)]), sparks = Array.from({ length: 90 }, () => [R(6.283), R(110, 340), R(0.3), R(1.8, 3.6)]);
+let sharp = 2, slow = 0;                        // eases off when a high-density screen cannot keep up
+let grain = [], scan, shade, bars;
+
+function resize() {
+  W = innerWidth; H = innerHeight; dpr = Math.min(devicePixelRatio || 1, sharp); k = Math.min(W / 1440, H / 900); ox = (W - 1440 * k) / 2; oy = (H - 900 * k) / 2; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  hero = { x: ox + 45 * k, y: oy + 232 * k, w: 1350 * k, h: 613 * k };
+  const s = surface(4, 3 * dpr), q = s.getContext("2d"); q.fillStyle = "rgba(0,0,0,.18)"; q.fillRect(0, 0, 4, dpr); scan = g.createPattern(s, "repeat"); scan.setTransform(new DOMMatrix().scale(1 / dpr));
+  shade = g.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, H * 0.95); shade.addColorStop(0, "rgba(0,0,0,0)"); shade.addColorStop(1, "rgba(0,0,0,.55)");
+  titles.clear();
+}
+function makeGrain() { for (let i = 0; i < 6; i++) { const c = surface(256, 256), x = c.getContext("2d"), d = x.createImageData(256, 256); for (let j = 0; j < d.data.length; j += 4) { const v = R(-1, 1), c = v > 0 ? 255 : 0; d.data[j] = d.data[j + 1] = d.data[j + 2] = c; d.data[j + 3] = Math.abs(v) * 0.072 * 255; } x.putImageData(d, 0, 0); grain.push(c); } }
+
+// ───────────── TITLE ─────────────
+const titles = new Map();
+function titleArt(s, size) {                     // drawn once per string, glow and all; digits sit in fixed slots
+  const key = s + "|" + Math.round(size); if (titles.has(key)) return titles.get(key); const m = surface(4, 4).getContext("2d"); m.font = `400 ${size}px Gloock, serif`;
+  const digits = /^[\d.]+$/.test(s), track = 6.75 * size / 189, slot = m.measureText("0").width * 1.06, base = COPY.title.split(""), widths = [...s].map((c, i) => (digits ? (c === "." ? slot * 0.42 : slot) : s.length === 7 ? m.measureText(base[i]).width : m.measureText(c).width)), total = widths.reduce((a, b) => a + b + track, -track), pad = size * 0.42;
+  const c = surface((total + pad * 2) * dpr, (size * 1.05 + pad * 2) * dpr), x = c.getContext("2d"); x.scale(dpr, dpr); x.font = m.font; const y = pad + size * 0.82, put = (dy = 0) => { let q = pad; [...s].forEach((ch, i) => { const w = x.measureText(ch).width; x.fillText(ch, q + (widths[i] - w) / 2, y + dy); q += widths[i] + track; }); };
+  const glow = (colour, blur, dy = 0) => { x.shadowColor = colour; x.shadowBlur = blur * size * 2 * dpr; x.shadowOffsetY = 4000 * dpr; x.fillStyle = "#000"; put(-4000 + dy * size); x.shadowOffsetY = 0; };
+  glow("rgba(0,0,0,.35)", 0.09, 0.02); x.globalCompositeOperation = "lighter"; glow("rgba(255,215,166,.12)", 0.16); glow("rgba(255,220,174,.6)", 0.032); x.globalCompositeOperation = "source-over"; x.shadowBlur = 0; x.shadowColor = "transparent"; x.fillStyle = IVORY; put();
+  const o = { c, w: total + pad * 2, h: size * 1.05 + pad * 2, dx: -(total / 2) - pad, dy: -y }; if (titles.size > 60) titles.delete(titles.keys().next().value); titles.set(key, o); return o;
+}
+function drawTitle(s, x, y, size, alpha = 1, cuts = []) {
+  const o = titleArt(s, size); g.globalAlpha = alpha; if (!cuts.length) g.drawImage(o.c, x + o.dx, y + o.dy, o.w, o.h);
+  else { let q = 0; for (const [a, b, d] of [...cuts, [1, 1, 0]]) { const part = (u, v, sh) => v > u && g.drawImage(o.c, 0, u * o.c.height, o.c.width, (v - u) * o.c.height, x + o.dx + sh, y + o.dy + u * o.h, o.w, (v - u) * o.h); part(q, a, 0); part(a, b, d); q = b; } }
+  g.globalAlpha = 1;
+}
+
+// ───────────── CARDS ─────────────
+function treat(crop, w, h) {                     // three looks, worked out once when a card appears
+  const [x0, y0, x1, y1] = crop, sample = (cell) => { const a = Math.max(1, Math.round(w / cell)), b = Math.max(1, Math.round(h / cell)), c = surface(a, b), x = c.getContext("2d", { willReadFrequently: true }); x.imageSmoothingQuality = "high"; x.drawImage(img, x0, y0, x1 - x0, y1 - y0, 0, 0, a, b); const d = x.getImageData(0, 0, a, b).data, l = new Float32Array(a * b); let m = 0; for (let i = 0; i < l.length; i++) m += l[i] = (d[i * 4] * 0.3 + d[i * 4 + 1] * 0.59 + d[i * 4 + 2] * 0.11) / 255; return { a, b, l, m: m / l.length, c }; };
+  const T = sample(2), t = surface(T.a, T.b), tx = t.getContext("2d"), td = tx.createImageData(T.a, T.b); for (let i = 0; i < T.l.length; i++) { const on = T.l[i] > T.m; td.data.set(on ? [243, 237, 225, 255] : [14, 12, 10, 255], i * 4); } tx.putImageData(td, 0, 0);
+  const F = sample(7), f = surface(w * dpr, h * dpr), fx = f.getContext("2d"); fx.scale(dpr, dpr); fx.fillStyle = INK; fx.fillRect(0, 0, w, h); fx.fillStyle = IVORY; fx.beginPath(); for (let j = 0; j < F.b; j++) for (let i = 0; i < F.a; i++) { const r = 7 * 0.56 * Math.sqrt(Math.min(1, F.l[j * F.a + i] * 0.55 / F.m)); fx.moveTo((i + 0.5) * w / F.a + r, (j + 0.5) * h / F.b); fx.arc((i + 0.5) * w / F.a, (j + 0.5) * h / F.b, r, 0, 7); } fx.fill();
+  return [t, f, sample(14).c];
+}
+const hit = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+function keepOuts() {
+  const z = [], pad = (pt, a, b) => z.push({ x: X(pt) - a * k, y: Y(pt) - b * k, w: 2 * a * k, h: 2 * b * k }); if (p > 0.55) pad(TOUCH, 200, 200); pad(TIP_A, 80, 70); pad(TIP_G, 80, 70);
+  z.push({ x: 0, y: 0, w: W, h: oy + 236 * k }, { x: 0, y: oy + 852 * k, w: W, h: H }, { x: X(TOUCH) - 60 * k, y: Y(TOUCH) - 100 * k, w: 120 * k, h: 100 * k }); if (p > 0.52) z.push({ x: W / 2 - 110 * k, y: oy + 780 * k, w: 220 * k, h: 40 * k });
+  for (const i of [0, 1]) { const b = handBox(i); z.push({ x: i ? b.x + b.w - 120 * k : b.x, y: b.y - 22 * k, w: 120 * k, h: 20 * k }, { x: i ? b.x + b.w - 130 * k : b.x, y: b.y + b.h + 2 * k, w: 130 * k, h: 22 * k }); } return z;
+}
+function room(w, h, outer) { const z = keepOuts(); for (let n = 0; n < 40; n++) { let x = R(band.x + 10 * k, band.x + band.w - w - 10 * k), y = R(band.y + 6 * k, band.y + band.h - h - 6 * k); if (outer && x + w > band.x + band.w * 0.3 && x < band.x + band.w * 0.7 && y < band.y + band.h * 0.66) continue; const r = { x, y, w, h }; if (!z.some((q) => hit(r, q))) return r; } return null; }
+function addCard() {
+  if (cards.length >= 4) return; const c = pick(CARDS), red = Math.random() < 1 / 8, w = R(140, 320) * k, asp = (c[3] - c[1]) / (c[2] - c[0]), h = Math.min(w * asp, 230 * k), total = h + 14 * k; if (cards.reduce((s, q) => s + q.w * q.h, 0) + w * total > hero.w * hero.h * 0.22) return; const r = room(w, total); if (!r) return;
+  // when the height is capped, crop instead of squashing
+  const ch = (c[2] - c[0]) * h / w, cy = (c[1] + c[3]) / 2, crop = [c[0], cy - ch / 2, c[2], cy + ch / 2]; cards.push({ ...r, ih: h, art: treat(crop, w, h), look: Math.floor(R(3)), next: 0, die: now + R(0.3, 0.9), hop: Math.random() < 0.4 ? now + R(0.12, 0.3) : 1e9, red, name: red ? pick(["BLOCKED", "NO MATCH"]) : c[4], jx: 0, jy: 0 });
+}
+function addFlash() { const w = R(0.12, 0.22) * hero.w, h = Math.min(R(60, 200) * k, hero.w * hero.h * 0.12 / w), r = room(w, h, true); if (!r) return; const inv = (x, y) => [(x - view.x) / view.s + view.cx, (y - view.y) / view.s + view.cy], a = inv(r.x, r.y), b = inv(r.x + w, r.y + h); flashes.push({ ...r, art: treat([...a, ...b], w, h)[Math.random() < 0.5 ? 0 : 1], left: Math.floor(R(2, 5)) }); }
+function addSlice() { if (now - stripAt < 1.5) return; stripAt = now; stripLife = 1 + Math.floor(R(2)); strips = Array.from({ length: 1 + Math.floor(R(2)) }, () => ({ y: R(band.y, band.y + band.h - 40 * k), h: R(9, 34) * k, d: R(11, 45) * k * (Math.random() < 0.5 ? -1 : 1) })); }
+
+// ───────────── VIEW ─────────────
+function layout() {
+  const u = sine(p / 0.12), open = still.matches ? 1 : sine((now - 0.1) / 0.45); band = { x: lerp(hero.x, 0, u), y: lerp(hero.y, 0, u), w: lerp(hero.w, W, u), h: lerp(hero.h, H, u) }; const hs = hero.w / 1000, es = Math.max(W / WIDE, H / (WIDE * 900 / 1440));
+  view = { cx: lerp(1320, TOUCH[0], u), cy: lerp(751, TOUCH[1], u), s: Math.exp(lerp(Math.log(hs), Math.log(es), u)), x: lerp(hero.x + hero.w / 2, W / 2, u), y: lerp(hero.y + hero.h / 2, H * 0.485, u), full: u };
+  if (open < 1) { const h = Math.max(2, band.h * open); band.y += (band.h - h) / 2; band.h = h; } band.open = open;
+}
+function handBox(i) { const a = i ? TIP_G : TIP_A, b = i ? WRIST_G : WRIST_A, q = boxes[i], P = 25 * k, x0 = Math.min(X(a), X(b)) - P, x1 = Math.max(X(a), X(b)) + P, y0 = Math.min(Y(a), Y(b)) - P, y1 = Math.max(Y(a), Y(b)) + P; return { x: x0 + q.jx, y: y0 + q.jy, w: x1 - x0 + q.jw, h: y1 - y0 + q.jh }; }
+
+// ───────────── 60 HZ TICK: everything nervous lives here ─────────────
+function tick() {
+  fr++; now += 1 / 60; const tracking = p < 0.76; if (mouse) { const d = lastMouse ? Math.hypot(mouse.x - lastMouse.x, mouse.y - lastMouse.y) : 0; speed += (d - speed) * 0.15; lastMouse = { ...mouse }; } else speed *= 0.85;
+  const on = p > 0.015; if (on !== readout) { readout = on; glitchFrom = now; glitchTo = now + 0.3; } if (now < glitchTo && now - rollAt > 0.05) { rollAt = now; roll = Array.from({ length: 7 }, () => pick([...GLYPHS])).join(""); }
+  if (now < 0.65 || still.matches) return;
+  for (const b of boxes) { b.jw = R(-3, 3); b.jh = R(-3, 3); b.jx = R(-1.5, 1.5); b.jy = R(-1.5, 1.5); if (b.off > 0) b.off--; else if (Math.random() < 0.06) b.off = 1 + Math.floor(R(3)); if (b.corner > 0) b.corner--; else if (Math.random() < 0.03) b.corner = 4 + Math.floor(R(11)); if (fr >= b.next) { b.next = fr + 2 + Math.floor(R(3)); b.conf = R(0.99, 0.9999); } }
+  if (now > idAt) { idAt = now + R(2, 5); ids = ids.map((v) => v + 1 + Math.floor(R(3))); } mos = mos.map((v) => (Math.random() < 0.07 ? !v : v)); if (fr % 5 === 0) { colAt = (colAt + 1) % 6; column[colAt] = String(Math.floor(R(100000, 999999))) + (Math.random() < 0.4 ? "." + Math.floor(R(10)) : ""); }
+  cross = cross.filter((c) => c.left-- > 0); if (p < 0.06 && Math.random() < 0.12) cross.push({ x: R(band.x, band.x + band.w), y: R(band.y, band.y + band.h), left: 3 + Math.floor(R(10)) });
+  flashes = flashes.filter((f) => --f.left > 0); if (stripLife > 0) stripLife--; else strips = []; titleStrips = []; if (now > titleCut && p < 0.7) { titleCut = now + R(5, 8); let y = 0.3; titleStrips = Array.from({ length: 2 + Math.floor(R(2)) }, () => { y += R(0.02, 0.10); const h = R(0.05, 0.18) * 0.55, s = [y, Math.min(y + h, 0.98), R(14, 44) * k * (Math.random() < 0.5 ? -1 : 1)]; y = s[1]; return s; }); }
+  const z = keepOuts(); cards = cards.filter((c) => { if (now > c.die || !tracking) return false; if (now > c.hop) { c.hop = 1e9; const r = room(c.w, c.h); if (r) Object.assign(c, r); } if (z.some((q) => hit(c, q))) return false; c.jx = R(-2, 2); c.jy = R(-2, 2); if (fr >= c.next) { c.next = fr + 2 + Math.floor(R(4)); c.look = (c.look + 1 + Math.floor(R(2))) % 3; } return true; });
+  if (!tracking || now < 0.95) return; if (cards.length < 2 && Math.random() < 0.2) addCard(); if (now > eventAt) { eventAt = now + R(0.25, 0.6) / (1 + Math.min(1, speed / 30)); for (let n = 1 + Math.floor(R(2)); n--;) [addFlash, addCard, addCard, addSlice][Math.floor(R(4))](); }
+}
+
+// ───────────── DRAWING ─────────────
+const ink = (a = 0.85) => { g.shadowColor = `rgba(18,12,6,${a})`; g.shadowBlur = 3 * dpr; }, noInk = () => { g.shadowBlur = 0; g.shadowColor = "transparent"; };
+function plate(s, x, y, { px = 10, align = "left", track = 1 } = {}) { font(px * k); g.letterSpacing = `${track * k}px`; const w = g.measureText(s).width - track * k, X0 = align === "right" ? x - w : align === "center" ? x - w / 2 : x; g.fillStyle = "rgba(14,12,10,.7)"; g.fillRect(X0 - 3 * k, y - px * k - 1 * k, w + 6 * k, px * k + 5 * k); ink(); g.fillStyle = IVORY; g.textAlign = "left"; g.fillText(s, X0, y); noInk(); }
+function mosaicSquare(cx, cy, size, cell) { const n = Math.round(size / cell), s = size * k; g.imageSmoothingEnabled = false; const c = mosaicSquare.c ??= surface(8, 8), x = c.getContext("2d"); x.imageSmoothingQuality = "high"; const w = s / view.s, sx = (cx - s / 2 - view.x) / view.s + view.cx, sy = (cy - s / 2 - view.y) / view.s + view.cy; x.drawImage(img, sx, sy, w, w, 0, 0, n, n); g.drawImage(c, 0, 0, n, n, cx - s / 2, cy - s / 2, s, s); g.imageSmoothingEnabled = true; g.strokeStyle = "rgba(243,237,225,.8)"; g.lineWidth = 1.25; g.strokeRect(cx - s / 2, cy - s / 2, s, s); }
+const gapNow = () => (p < 0.12 ? GAP : GAP * (1 - clamp((p - 0.12) / 0.43)));
+
+function fresco() {
+  const hot = still.matches ? 1 : lerp(1.8, 1, clamp((now - 0.1) / 0.4)); g.save(); g.beginPath(); g.rect(band.x, band.y, band.w, band.h); g.clip(); g.imageSmoothingQuality = "high";
+  const x0 = (band.x - view.x) / view.s + view.cx, y0 = (band.y - view.y) / view.s + view.cy; if (hot > 1.01) g.filter = `brightness(${hot})`; g.drawImage(img, x0, y0, band.w / view.s, band.h / view.s, band.x, band.y, band.w, band.h); g.filter = "none";
+  if (view.full > 0.2) { const a = 0.25 * clamp((view.full - 0.2) / 0.6), q = g.createLinearGradient(0, 0, 0, H); q.addColorStop(0, rgba(5, 5, 5, a * 1.5)); q.addColorStop(0.24, rgba(5, 5, 5, a)); q.addColorStop(0.36, rgba(5, 5, 5, 0)); q.addColorStop(0.86, rgba(5, 5, 5, 0)); q.addColorStop(1, rgba(5, 5, 5, a * 1.7)); g.fillStyle = q; g.fillRect(0, 0, W, H); }
+  g.fillStyle = scan; g.fillRect(band.x, band.y, band.w, band.h); g.fillStyle = shade; g.fillRect(band.x, band.y, band.w, band.h); g.restore();
+}
+function tracking(alpha) {
+  if (now < 0.65 && !still.matches) return; g.save(); g.globalAlpha = alpha; g.beginPath(); g.rect(band.x, band.y, band.w, band.h); g.clip(); const A = at(TIP_A), G = at(TIP_G), WA = at(WRIST_A), WG = at(WRIST_G);
+  if (p < 0.06) { // constellation and crosshairs: gone in one cut
+    const c = points.map(([x, y, a, b]) => [band.x + x * band.w + 14 * k * Math.sin(0.4 * now + a), band.y + y * band.h + 10 * k * Math.sin(0.33 * now + b)]); g.strokeStyle = "rgba(243,237,225,.4)"; g.lineWidth = 0.8; ink(); g.beginPath(); c.forEach((q, i) => (i ? g.lineTo(...q) : g.moveTo(...q))); g.moveTo(...c[1]); g.lineTo(...c[6]); g.stroke(); g.fillStyle = IVORY; c.forEach(([x, y]) => g.fillRect(x - 1, y - 1, 2, 2)); g.lineWidth = 1; g.strokeStyle = IVORY; g.beginPath(); for (const q of cross) { g.moveTo(q.x - 6, q.y); g.lineTo(q.x + 6, q.y); g.moveTo(q.x, q.y - 6); g.lineTo(q.x, q.y + 6); } g.stroke(); noInk();
+  }
+  { const u = clamp(view.full), x = lerp(band.x + 14 * k, 14 * k + ox, u), y = lerp(band.y + 22 * k, oy + 250 * k, u); g.globalAlpha = alpha * 0.6; font(9 * k); g.letterSpacing = "0.5px"; g.fillStyle = IVORY; ink(); column.forEach((s, i) => s && g.fillText(s, x, y + i * 12 * k)); noInk(); g.globalAlpha = alpha; }
+  const mid = (a, b) => [lerp(a[0], b[0], 0.45), lerp(a[1], b[1], 0.45)], M = [[mid(A, WA), 36], [mid(G, WG), 36], [WA, 48], [WG, 48]]; M.forEach(([q, s], i) => mos[i] && mosaicSquare(q[0], q[1], s, 12));
+  [0, 1].forEach((i) => { const q = boxes[i], b = handBox(i); if (q.off > 0) return; g.strokeStyle = "rgba(243,237,225,.9)"; g.lineWidth = 1.25; ink(); if (q.corner > 0) { const c = 9 * k; g.beginPath(); for (const [x, sx] of [[b.x, 1], [b.x + b.w, -1]]) for (const [y, sy] of [[b.y, 1], [b.y + b.h, -1]]) { g.moveTo(x + sx * c, y); g.lineTo(x, y); g.lineTo(x, y + sy * c); } g.stroke(); } else g.strokeRect(b.x, b.y, b.w, b.h); noInk();
+    const x = i ? b.x + b.w : b.x, al = i ? "right" : "left", src = i ? TIP_G : TIP_A; plate(q.conf.toFixed(4), x, b.y - 7 * k, { align: al }); plate(`X ${(src[0] + q.jx).toFixed(1)} Y ${(src[1] + q.jy).toFixed(1)}`, x, b.y + b.h + 16 * k, { align: al }); });
+  [[WA, ids[0], -1], [WG, ids[1], 1]].forEach(([q, id, s]) => { ink(); g.fillStyle = IVORY; g.beginPath(); g.arc(q[0], q[1], 3, 0, 7); g.fill(); noInk(); plate(String(id), q[0] + s * 32 * k, q[1] + 3 * k, { px: 9, align: s < 0 ? "right" : "left" }); });
+  [[A, 1], [G, -1]].forEach(([q, s]) => { g.save(); g.translate(...q); g.rotate(s * 0.35 * now); g.setLineDash([0, 8]); g.lineDashOffset = -s * 9 * now; g.lineCap = "round"; g.lineWidth = 2; g.strokeStyle = "rgba(243,237,225,.85)"; ink(); g.beginPath(); g.ellipse(0, 0, (26 + 5 * Math.sin(2.1 * now)) * k, (13 + 3 * Math.sin(1.7 * now)) * k, 0, 0, 7); g.stroke(); g.restore(); });
+  noInk(); g.shadowColor = "rgba(255,215,166,.8)"; g.shadowBlur = 4 * dpr; g.strokeStyle = g.fillStyle = IVORY; g.lineWidth = 1.5; g.beginPath(); g.moveTo(...A); g.lineTo(...G); g.stroke(); for (const q of [A, G]) { g.beginPath(); g.arc(q[0], q[1], 2.5, 0, 7); g.fill(); } noInk();
+  if (p < 0.55 || p > 0.7) { const m = [(A[0] + G[0]) / 2, (A[1] + G[1]) / 2], up = (44 + (lock && lock[2] < 2 ? 20 : 0)) * k; g.strokeStyle = IVORY; g.lineWidth = 1; g.beginPath(); g.moveTo(m[0], m[1] - 5 * k); g.lineTo(m[0], m[1] - up + 5 * k); g.stroke(); plate(`GAP ${gapNow().toFixed(4)}`, m[0], m[1] - up, { px: 9, align: "center" }); }
+  g.restore();
+}
+function drawCards(alpha) {
+  g.save(); g.globalAlpha = alpha; g.beginPath(); g.rect(band.x, band.y, band.w, band.h); g.clip(); g.imageSmoothingEnabled = false; for (const f of flashes) g.drawImage(f.art, f.x, f.y, f.w, f.h);
+  for (const c of cards) { const x = c.x + c.jx, y = c.y + c.jy, near = Math.abs(x + c.w / 2 - X(WRIST_A)) < Math.abs(x + c.w / 2 - X(WRIST_G)) ? 0 : 1, b = handBox(near); g.strokeStyle = "rgba(243,237,225,.56)"; g.lineWidth = 1; g.beginPath(); g.moveTo(x + c.w / 2, y + c.h); g.lineTo(b.x + b.w / 2, b.y); g.stroke(); }
+  for (const c of cards) { const x = c.x + c.jx, y = c.y + c.jy, hd = 14 * k; g.shadowColor = "rgba(0,0,0,.45)"; g.shadowBlur = 10 * dpr; g.fillStyle = c.red ? "#8f2a22" : INK; g.fillRect(x, y, c.w, c.h); noInk(); g.drawImage(c.art[c.look], x, y + hd, c.w, c.ih); g.strokeStyle = "rgba(243,237,225,.45)"; g.lineWidth = 1; g.strokeRect(x + 0.5, y + 0.5, c.w - 1, c.h - 1); font(8 * k, 600); g.letterSpacing = `${1.5 * k}px`; g.fillStyle = IVORY; g.fillText(c.name, x + 5 * k, y + 10 * k, c.w - 22 * k); g.fillText("×", x + c.w - 12 * k, y + 10 * k); }
+  g.restore();
+}
+function meta(alpha) {
+  if ((now < 1.25 && !still.matches) || alpha <= 0) return; g.save(); g.globalAlpha = alpha; const h = { halo: 3 }; text(COPY.place, ox + 50 * k, oy + 38 * k, h); text(p >= 0.12 ? `GAP ${gapNow().toFixed(4)}` : COPY.mark, ox + 1395 * k, oy + 38 * k, { ...h, align: "right" });
+  if (p < 0.7) { const y = oy + 865 * k; if (!bars) { const r = rng(28); bars = []; for (let x = 0; x < 405;) { const w = 1 + r() * 3.2; bars.push([x, Math.min(w, 405 - x)]); x += w + 1 + r() * 2.4; } } g.fillStyle = IVORY; for (const [x, w] of bars) g.fillRect(ox + (45 + x) * k, y, w * k, 22 * k); COPY.work.forEach((s, i) => text(s, ox + 484 * k, y + (10 + i * 17) * k, h)); (p > 0.015 ? COPY.locked : ["SUBJECTS  2", `GAP  ${GAP}`]).forEach((s, i) => text(s, ox + 1395 * k, y + (10 + i * 17) * k, { ...h, align: "right" })); } g.restore();
+}
+const titleY = () => oy + 209 * k;
+function title(alpha) { if (!still.matches && now < 0.95) return; const s = now < glitchTo ? (readout ? roll.slice(0, 6) : roll) : readout ? gapNow().toFixed(4) : COPY.title; if (s) drawTitle(s, W / 2, titleY(), 189 * k, alpha, titleStrips); }
+function cursor(alpha) {
+  lock = null; if (!mouse || p > 0.76 || mouse.y < band.y || mouse.y > band.y + band.h || mouse.x < band.x || mouse.x > band.x + band.w) { cv.classList.remove("over"); return; } cv.classList.add("over"); let d = 135 * k; LOCKS.forEach(([q, s], i) => { const e = Math.hypot(X(q) - mouse.x, Y(q) - mouse.y); if (e < d) { d = e; lock = [q, s, i]; } });
+  g.save(); g.globalAlpha = alpha; ink(); g.strokeStyle = IVORY; g.lineWidth = 1.25; if (lock) { const x = X(lock[0]), y = Y(lock[0]), r = 22.5 * k, t = 6 * k; g.strokeRect(x - r, y - r, r * 2, r * 2); g.beginPath(); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { g.moveTo(x + a * r, y + b * r); g.lineTo(x + a * (r + t), y + b * (r + t)); } g.stroke(); noInk(); plate(lock[1], x, y + r + 22 * k, { align: "center" }); } else { g.globalAlpha = alpha * 0.8; const r = 14.5 * k; g.strokeRect(mouse.x - r, mouse.y - r, r * 2, r * 2); } g.restore();
+}
+
+// ───────────── CURRENT ─────────────
+function arcs(I, fade = 1, across = 0) {
+  if (I <= 0 || fade <= 0) return; const r = rng(Math.floor(fr / 2) * 7919 + 11), u = (a, b) => a + r() * (b - a), A = at(TIP_A), G = at(TIP_G), gap = Math.hypot(G[0] - A[0], G[1] - A[1]); g.save(); g.globalCompositeOperation = "lighter"; g.lineJoin = g.lineCap = "round";
+  const bolt = (pts, w, a) => { for (const [m, c, o] of [[7, IVORY, 0.12], [3, IVORY, 0.25], [1, "#fff", 1]]) { g.strokeStyle = c; g.globalAlpha = a * o * fade; g.lineWidth = w * m * k; g.beginPath(); pts.forEach((q, i) => (i ? g.lineTo(...q) : g.moveTo(...q))); g.stroke(); } };
+  const n = 2 + Math.floor(1.99 * I), nx = -(G[1] - A[1]) / gap, ny = (G[0] - A[0]) / gap; for (let i = 0; i < n; i++) { const bow = (r() < 0.5 ? -1 : 1) * (8 * k + 0.6 * gap) * u(0.5, 1), half = Math.max(8, Math.ceil(gap / 2 / (14 * k))), pts = []; for (let j = 0; j <= half * 2; j++) { const t = j / (half * 2), b = Math.sin(Math.PI * t), q = bow * b + u(-5, 5) * k * b; pts.push([lerp(A[0], G[0], t) + nx * q, lerp(A[1], G[1], t) + ny * q]); } const w = u(1.8, 2.8), a = I * u(0.7, 1); bolt(pts, w, a);
+    if (r() < 0.6) { let [x, y] = pts[Math.floor(u(4, pts.length - 4))], th = u(0, 6.28); const len = u(12, 32) * k, b = [[x, y]]; for (let j = 1; j < 5; j++) { x += Math.cos(th) * len / 4 + u(-4, 4) * k; y += Math.sin(th) * len / 4 + u(-4, 4) * k; b.push([x, y]); } bolt(b, 1, a * 0.8); } }
+  [[A, at(WRIST_A)], [G, at(WRIST_G)]].forEach(([s, e]) => { const reach = across || lerp(70, 135, I), L = Math.hypot(e[0] - s[0], e[1] - s[1]), dx = (e[0] - s[0]) / L, dy = (e[1] - s[1]) / L; for (let c = 1 + (r() < 0.6 ? 1 : 0); c--;) { const len = reach * k * u(0.6, 1), m = 9, pts = [s], ph = u(0, 6); for (let j = 1; j <= m; j++) { const t = j / m, o = Math.sin(ph + t * 5) * 10 * k * t + u(-8, 8) * k * Math.min(1, t * 2); pts.push([s[0] + dx * len * t - dy * o, s[1] + dy * len * t + dx * o]); } bolt(pts, u(1.7, 2.6) * 0.62, I * 0.85); } const q = g.createRadialGradient(...s, 0, ...s, (16 + 11 * I) * k); q.addColorStop(0, rgba(255, 255, 255, 0.95 * I)); q.addColorStop(1, "rgba(255,255,255,0)"); g.globalAlpha = fade; g.fillStyle = q; g.fillRect(s[0] - 40 * k, s[1] - 40 * k, 80 * k, 80 * k); }); g.restore();
+}
+const disc = (x, y, r, stops) => { const q = g.createRadialGradient(x, y, 0, x, y, r); stops.forEach(([o, c]) => q.addColorStop(o, c)); g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); };
+function dusk(u) { const dk = sine(u / 0.45), [x, y] = at(TOUCH), r = 0.55 * Math.hypot(W, H), q = g.createRadialGradient(x, y, 0, x, y, r); for (const [o, a] of [[0, 0.25], [0.12, 0.55], [0.5, 0.68], [1, 0.78]]) q.addColorStop(o, rgba(6, 5, 4, a * dk)); g.fillStyle = q; g.fillRect(0, 0, W, H); }
+function star(u, alpha) {
+  const e0 = sine((u - 0.1) / 0.6), pulse = u > 0.7 ? 1 + 0.05 * Math.sin(0.9 * fr) : 1, [x, y] = at(TOUCH), s = k * pulse; g.save(); g.globalAlpha = alpha; g.globalCompositeOperation = "lighter"; disc(x, y, (45 + 290 * e0) * s, [[0, rgba(255, 250, 240, 0.35 * e0)], [0.3, rgba(243, 237, 225, 0.12 * e0)], [1, "rgba(243,237,225,0)"]]);
+  const streak = (L, T, a, up) => { g.save(); g.translate(x, y); if (up) g.rotate(Math.PI / 2); const q = g.createLinearGradient(-L, 0, L, 0); for (const [o, v] of [[0, 0], [0.25, 0.55], [0.5, 1], [0.75, 0.55], [1, 0]]) q.addColorStop(o, rgba(255, 255, 255, v * a)); g.fillStyle = q; g.beginPath(); g.moveTo(-L, 0); g.lineTo(0, -T); g.lineTo(L, 0); g.lineTo(0, T); g.fill(); g.restore(); }; const a = Math.min(1, 1.5 * e0); streak((68 + 428 * e0) * s, (2.5 + 1.7 * e0) * k, a); streak((34 + 170 * e0) * s, (1.8 + 1.1 * e0) * k, a, true);
+  for (const [th, L, w] of rays) { const l = 0.6 * L * e0 * s, ex = x + Math.cos(th) * l, ey = y + Math.sin(th) * l; if (l < 2) continue; const q = g.createLinearGradient(x, y, ex, ey); q.addColorStop(0, rgba(255, 255, 255, a)); q.addColorStop(1, "rgba(255,255,255,0)"); g.strokeStyle = q; g.lineWidth = w * k * 0.7; g.beginPath(); g.moveTo(x, y); g.lineTo(ex, ey); g.stroke(); }
+  g.lineCap = "butt"; for (const [th, v, d, w] of sparks) { const e = clamp((u - 0.12 - d) / 0.55); if (e <= 0) continue; const D = v * (1 - Math.exp(-4 * e)) / (1 - Math.exp(-4)) * k, tail = (8 + 21 * (1 - e)) * k, c = Math.cos(th), n = Math.sin(th); g.strokeStyle = rgba(255, 252, 244, 1 - 0.6 * e); g.lineWidth = w * k; g.beginPath(); g.moveTo(x + c * Math.max(D - tail, 0), y + n * Math.max(D - tail, 0)); g.lineTo(x + c * D, y + n * D); g.stroke(); }
+  const hot = clamp(u / 0.12); disc(x, y, (22 + 56 * e0) * s, [[0, rgba(255, 255, 255, 0.9 * hot)], [0.35, rgba(255, 248, 235, 0.5 * hot)], [1, "rgba(255,248,235,0)"]]); g.globalCompositeOperation = "source-over"; g.globalAlpha = alpha * hot; g.fillStyle = "#fff"; g.beginPath(); g.arc(x, y, (6 + 17 * e0) * s, 0, 7); g.fill(); g.restore();
+}
+
+// ───────────── THE CLOUD: the same fresco, as points ─────────────
+let cloud = null, sheet = null;
+// the two figures, traced on the scan: [brightness, outline]. Each part keeps its own shell, so limbs read through each other.
+const BODY = [
+  [0.5, [580,730, 680,745, 800,738, 860,715, 950,700, 1010,690, 1060,665, 1115,640, 1150,640, 1240,656, 1280,680, 1318,712, 1328,735, 1310,730, 1285,712, 1296,738, 1302,766, 1288,765, 1272,727, 1262,738, 1250,757, 1235,765, 1215,745, 1200,722, 1145,702, 1100,720, 1040,790, 990,815, 940,830, 880,838, 760,860, 640,860, 580,810]],
+  [0.4, [640,1060, 720,950, 800,900, 880,842, 940,828, 1010,850, 1034,890, 1030,960, 1005,1050, 980,1130, 930,1220, 880,1290, 780,1270, 805,1170, 740,1240, 650,1190]],
+  [0.35, [480,770, 540,725, 600,725, 585,810, 575,930, 560,1000, 620,1060, 650,1190, 500,1230, 340,1260, 230,1180, 230,850, 330,770, 400,790]], [0.4, [300,640, 290,560, 330,500, 390,495, 450,530, 485,575, 487,655, 450,722, 400,715, 330,690]],
+  [0.35, [340,1260, 500,1215, 640,1200, 780,1270, 880,1290, 950,1310, 1000,1380, 1100,1400, 1100,1550, 980,1500, 900,1440, 750,1430, 550,1400, 400,1340]],
+  [1, [1342,722, 1370,707, 1425,703, 1480,690, 1530,672, 1620,650, 1700,620, 1790,615, 1850,585, 1950,535, 1985,500, 2015,600, 2000,640, 1900,690, 1790,740, 1700,752, 1610,745, 1540,760, 1490,778, 1478,812, 1462,812, 1455,785, 1445,818, 1425,820, 1418,770, 1405,762, 1428,737, 1400,727, 1355,730]],
+  [1, [1950,310, 1980,250, 2050,215, 2130,205, 2200,250, 2222,320, 2200,380, 2150,440, 2120,520, 2060,512, 2020,470, 1995,430, 1965,380]],
+  [0.9, [2050,430, 2200,370, 2330,370, 2270,520, 2130,545, 2010,490]],
+  [0.85, [1975,500, 2020,480, 2060,520, 2180,540, 2260,480, 2280,380, 2330,330, 2430,300, 2480,310, 2490,440, 2460,560, 2620,560, 2680,600, 2800,690, 2800,900, 2560,930, 2440,850, 2310,790, 2200,720, 2120,660, 2010,605]],
+  [0.85, [2430,300, 2560,305, 2645,298, 2645,370, 2560,420, 2470,445]], [0.8, [1970,640, 2100,660, 2210,740, 2320,800, 2330,870, 2230,850, 2140,800, 2050,790, 1985,730]],
+];
+function makeCloud() {
+  const F = 3, w = 1174, h = 533, c = surface(w, h), x = c.getContext("2d", { willReadFrequently: true }); x.filter = "blur(1px)"; x.drawImage(img, 0, 0, w, h); x.filter = "none"; const d = x.getImageData(0, 0, w, h).data, L = new Float32Array(w * h), cdf = new Float64Array(w * h), W8 = new Float32Array(w * h), lum = new Float32Array(w * h); for (let i = 0; i < L.length; i++) L[i] = d[i * 4] * 0.3 + d[i * 4 + 1] * 0.59 + d[i * 4 + 2] * 0.11;
+  for (const [bright, q] of BODY) { // soft-filled outline: full inside, falling to nothing across the edge
+    const xs = q.filter((_, i) => !(i % 2)), ys = q.filter((_, i) => i % 2), x0 = Math.floor(Math.min(...xs) / F) - 8, y0 = Math.floor(Math.min(...ys) / F) - 8, bw = Math.ceil(Math.max(...xs) / F) + 8 - x0, bh = Math.ceil(Math.max(...ys) / F) + 8 - y0, m = surface(bw, bh), y = m.getContext("2d", { willReadFrequently: true }), P = (i) => [q[(i * 2) % q.length] / F - x0, q[(i * 2 + 1) % q.length] / F - y0], n = q.length / 2; y.filter = "blur(3.2px)"; y.beginPath(); for (let i = 0; i < n; i++) { const a = P(i), b = P(i + 1), mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; if (!i) { const z = P(n - 1); y.moveTo((z[0] + a[0]) / 2, (z[1] + a[1]) / 2); } y.quadraticCurveTo(a[0], a[1], mid[0], mid[1]); } y.fill(); const o = y.getImageData(0, 0, bw, bh).data;
+    for (let j = 0; j < bh; j++) for (let i = 0; i < bw; i++) { const X = i + x0, Y = j + y0, v = o[(j * bw + i) * 4 + 3] / 255; if (X < 1 || Y < 1 || X >= w - 1 || Y >= h - 1 || v < 0.42) continue; const k = Y * w + X, e = Math.min((Math.abs(L[k + 1] - L[k - 1]) + Math.abs(L[k + w] - L[k - w])) / 60, 1.2), g = (0.13 + 0.95 * Math.exp(-Math.max(v - 0.5, 0) * 7.5) + 1.5 * e * e) * (0.35 + 0.65 * bright); W8[k] += g; lum[k] = Math.max(lum[k], bright); }
+  }
+  let sum = 0; for (let i = 0; i < W8.length; i++) cdf[i] = sum += W8[i]; const N = 92000, A = () => new Float32Array(N), C = { n: N, x: A(), y: A(), z: A(), b: A(), dx: A(), dy: A(), vx: A(), vy: A() }, r = rng(5);
+  for (let i = 0; i < N; i++) { const v = r() * sum; let a = 0, b = cdf.length - 1; while (a < b) { const m = (a + b) >> 1; if (cdf[m] < v) a = m + 1; else b = m; } C.x[i] = (a % w + r()) * 3524 / w; C.y[i] = (Math.floor(a / w) + r()) * 1599 / h; C.z[i] = r() * 2 - 1; C.b[i] = (0.16 + 0.62 * lum[a]) * (0.45 + r() * 0.85); } C.stars = Array.from({ length: 1100 }, () => [r(), r(), r() * 0.5 + 0.1, r() < 0.2 ? 2 : 1]); cloud = C;
+}
+const cloudView = () => { const u = sine((p - 0.78) / 0.12), s = lerp(0.98, 0.84, u) * Math.max(W / 1440, H / 900); return { s, x: W * 0.46, y: H * 0.53 }; };   // drifts back a little to take in both figures
+function drawCloud(alpha, dt) {
+  if (!cloud || alpha <= 0) return; const q = Math.min(dpr, 1.25), w = Math.round(W * q), h = Math.round(H * q); if (!sheet || sheet.c.width !== w || sheet.c.height !== h) { const c = surface(w, h), x = c.getContext("2d"); sheet = { c, x, d: x.createImageData(w, h) }; } const buf = sheet.d.data; buf.fill(0);
+  const C = cloud, V = cloudView(), s = V.s * q, cx = TOUCH[0], cy = TOUCH[1], X0 = V.x * q, Y0 = V.y * q, mx = mouse ? mouse.x * q : -999, my = mouse ? mouse.y * q : -999, RR = 78 * k * q, turn = Math.sin(now * 0.25) * 9 * q, f = Math.min(dt * 60, 3), move = !still.matches;
+  const dot = (x, y, a) => { x |= 0; y |= 0; if (x < 0 || y < 0 || x >= w || y >= h) return; const i = (y * w + x) * 4; buf[i] = 240; buf[i + 1] = 238; buf[i + 2] = 232; buf[i + 3] = Math.min(255, buf[i + 3] + a * 255); };
+  for (const [x, y, a, z] of C.stars) { const px = x * w + turn * a, py = y * h; for (let i = 0; i < z; i++) for (let j = 0; j < z; j++) dot(px + i, py + j, a * (0.8 + 0.2 * Math.sin(now * 2 + x * 90))); }
+  for (let i = 0; i < C.n; i++) { const hx = (C.x[i] - cx) * s + X0 + C.z[i] * turn * 0.35, hy = (C.y[i] - cy) * s + Y0; if (hx < -20 || hy < -20 || hx > w + 20 || hy > h + 20) continue; if (move) { const ax = hx + C.dx[i] - mx, ay = hy + C.dy[i] - my, d2 = ax * ax + ay * ay; if (d2 < RR * RR) { const d = Math.sqrt(d2) + 0.01, push = (1 - d / RR) * 2.6 * q; C.vx[i] += ax / d * push * (0.6 + C.z[i] * 0.4) * f; C.vy[i] += ay / d * push * f; } C.vx[i] += -C.dx[i] * 0.010 * f; C.vy[i] += -C.dy[i] * 0.010 * f; const damp = 1 - 0.09 * f; C.vx[i] *= damp; C.vy[i] *= damp; C.dx[i] += C.vx[i] * f; C.dy[i] += C.vy[i] * f; } dot(hx + C.dx[i], hy + C.dy[i], C.b[i]); }
+  sheet.x.putImageData(sheet.d, 0, 0); g.globalAlpha = alpha; g.drawImage(sheet.c, 0, 0, W, H); g.globalAlpha = 1;
+}
+let deusLook = 0, deusNext = 0;
+function deus(alpha) {
+  if (alpha <= 0) return; if (now > deusNext) { deusNext = now + R(0.25, 0.8); deusLook = Math.floor(R(3)); } const size = 150 * k, o = titleArt(COPY.cloud, size), y = oy + 846 * k; const left = ox + 50 * k - size * 0.42, top = y + o.dy; g.save(); g.globalAlpha = alpha * [0.9, 0.85, 0.26][deusLook];
+  if (deusLook === 1) { const c = surface(o.w / (6 * k), o.h / (6 * k)); c.getContext("2d").drawImage(o.c, 0, 0, c.width, c.height); g.imageSmoothingEnabled = false; g.drawImage(c, left, top, o.w, o.h); } else g.drawImage(o.c, left, top, o.w, o.h); g.restore(); g.save(); g.globalAlpha = alpha * 0.55; g.fillStyle = scan; g.fillRect(left, top, o.w, o.h); g.restore(); text(COPY.cloudTag, ox + 51 * k, y - 142 * k, { px: 9.5, track: 2, alpha: alpha * 0.6 });
+  const { x: qx, y: qy } = cloudView(); g.globalAlpha = alpha; g.strokeStyle = "rgba(243,237,225,.5)"; g.lineWidth = 1; g.beginPath(); g.moveTo(qx, qy - 5 * k); g.lineTo(qx, qy - 34 * k); g.stroke(); g.fillStyle = "#fff"; g.beginPath(); g.arc(qx, qy, 2.2, 0, 7); g.fill(); text("GAP 0.0000", qx, qy - 40 * k, { px: 9, track: 1, align: "center" }); g.globalAlpha = 1;
+}
+
+// ───────────── FRAME ─────────────
+function draw(dt) {
+  layout(); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.globalAlpha = 1; g.fillStyle = "#050505"; g.fillRect(0, 0, W, H); const grow = sine((p - 0.7) / 0.05), b = grow * (1 - sine((p - 0.75) / 0.05)), layer = 1 - grow, u = clamp((p - 0.55) / 0.15);
+  if (p < 0.8 && (now >= 0.1 || still.matches)) {
+    if (band.open < 1 && band.h <= 3) { g.fillStyle = IVORY; g.fillRect(band.x, band.y, band.w, 2); } else { g.globalAlpha = 1 - sine((p - 0.755) / 0.045); fresco(); g.globalAlpha = 1; }
+    if (p > 0.55) dusk(u); drawCardsAndTracking(layer); const I = 0.35 + 0.65 * clamp((p - 0.4) / 0.15); if (p > 0.4 && p < 0.7) arcs(I, p > 0.55 ? 1 - clamp((u - 0.25) / 0.25) : 1, p > 0.55 ? 80 : 0); if (p > 0.55) star(u, layer); cursor(layer);
+    for (const s of strips) g.drawImage(cv, band.x * dpr, s.y * dpr, band.w * dpr, s.h * dpr, band.x + s.d, s.y, band.w, s.h);
+    title(layer); meta(layer); if (p > 0.55) text(COPY.title, W / 2, oy + 800 * k, { px: 11, track: 6, align: "center", alpha: sine(u / 0.3) * layer });
+  }
+  if (p > 0.76) { const last = sine((p - 0.94) / 0.04), show = sine((p - 0.77) / 0.05); drawCloud(show * (1 - 0.8 * last), dt); deus(show * (1 - last)); cv.classList.remove("over"); if (last > 0) { drawTitle(COPY.title, W / 2, H / 2 + 40 * k, 189 * k, last); text(COPY.end, W / 2, H / 2 + 100 * k, { px: 13, track: 4, align: "center", colour: "#ff5a2a", alpha: last }); } text("GAP 0.0000", ox + 1395 * k, oy + 38 * k, { align: "right", alpha: show, halo: 3 }); }
+  if (b > 0) { const [x, y] = at(TOUCH), r = 300 * k + 1.25 * Math.hypot(W, H) * grow, q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, rgba(255, 255, 255, 0.92 * b)); q.addColorStop(0.4, rgba(255, 253, 248, 0.72 * b)); q.addColorStop(1, rgba(243, 237, 225, 0.5 * b)); g.fillStyle = q; g.fillRect(0, 0, W, H); }
+  const s = Math.floor(fr / 2), r = rng(s), pat = (grain.p ??= grain.map((c) => g.createPattern(c, "repeat")))[Math.floor(r() * 6)]; g.save(); g.setTransform(1, 0, 0, 1, -Math.floor(r() * 256), -Math.floor(r() * 256)); g.fillStyle = pat; g.fillRect(0, 0, cv.width + 256, cv.height + 256); g.restore();
+}
+function drawCardsAndTracking(a) { if (a <= 0) return; tracking(a); drawCards(a); }
+let last = 0;
+function frame(ms) { const dt = clamp((ms - last) / 1000, 0, 0.05); last = ms; const room = document.documentElement.scrollHeight - innerHeight; p = room > 0 ? clamp(scrollY / room) : 0; if (dt > 0.021 && dt < 0.05 && dpr > 1) { if (++slow > 45) { slow = 0; sharp = Math.max(1, dpr - 0.5); resize(); } } else slow = Math.max(0, slow - 0.5); layout(); acc += dt; while (acc >= 1 / 60) { acc -= 1 / 60; tick(); } draw(dt); requestAnimationFrame(frame); }
+addEventListener("pointermove", (e) => { mouse = { x: e.clientX, y: e.clientY }; }, { passive: true }); document.documentElement.addEventListener("pointerleave", () => { mouse = lastMouse = null; }); addEventListener("resize", resize);
+
+// ───────────── START ─────────────
+(async () => {
+  const load = (src, cors) => new Promise((ok, no) => { const i = new Image(); if (cors) i.crossOrigin = "anonymous"; i.onload = () => ok(i); i.onerror = no; i.src = src; });
+  const fonts = Promise.all([document.fonts.load("400 100px Gloock", COPY.title + "0123456789."), document.fonts.load("500 12px Archivo"), document.fonts.load("600 12px Archivo")]).catch(() => {});
+  img = await load(IMG_URL, true).catch(() => load(IMG_LOCAL, location.protocol !== "file:")); if (img.decode) await img.decode().catch(() => {}); if (self.createImageBitmap) img = await createImageBitmap(img).catch(() => img);
+  await Promise.race([fonts, new Promise((r) => setTimeout(r, 3000))]); makeGrain(); resize(); column = Array.from({ length: 6 }, () => String(Math.floor(R(100000, 999999)))); if (still.matches) now = glitchTo = 3;
+  try { makeCloud(); } catch { /* a tainted local file cannot be read; the ending then keeps to the title */ }
+  requestAnimationFrame((ms) => { last = ms; frame(ms); });
+})();
+</script>
+</body>
+</html>

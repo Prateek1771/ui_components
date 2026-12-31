@@ -1,6 +1,6 @@
 # UI Components
 
-57 animated web components: scroll effects, sliders, hover effects, menus, landing page reveals and page transitions. Each folder in `components/` is a standalone project.
+60 animated web components: scroll effects, sliders, hover effects, menus, landing page reveals and page transitions. Each folder in `components/` is a standalone project.
 
 ## Run a component
 
@@ -19,9 +19,9 @@ python -m http.server 8000
 
 ## Contents
 
-- [Scroll animations](#scroll-animations) (20)
-- [Sliders and galleries](#sliders-and-galleries) (8)
-- [Hover and cursor effects](#hover-and-cursor-effects) (12)
+- [Scroll animations](#scroll-animations) (21)
+- [Sliders and galleries](#sliders-and-galleries) (9)
+- [Hover and cursor effects](#hover-and-cursor-effects) (13)
 - [Menus and footers](#menus-and-footers) (6)
 - [Landing page reveals](#landing-page-reveals) (8)
 - [Page transitions](#page-transitions) (3)
@@ -63,10 +63,13 @@ python -m http.server 8000
 </tr>
 <tr>
 <td width="50%" valign="top"><a href="components/origami-unfold"><img src="assets/gifs/origami-unfold.gif" alt="Origami Unfold demo" width="100%"></a><br><b><a href="components/origami-unfold">Origami Unfold</a></b> <sub>Vite</sub><br>Headline letters unfold along a crease, one at a time.</td>
-<td width="50%" valign="top"><a href="components/pebble"><img src="assets/gifs/pebble.gif" alt="Pebble demo" width="100%"></a><br><b><a href="components/pebble">Pebble</a></b> <sub>Vite</sub><br>A dot grows into coloured rings that open the next section.</td>
+<td width="50%" valign="top"><a href="components/contact"><img src="assets/gifs/contact.gif" alt="Contact demo" width="100%"></a><br><b><a href="components/contact">Contact</a></b> <sub>static</sub><br>A machine tracks the two hands in the Creation of Adam and closes the gap as you scroll, until they spark.</td>
 </tr>
 <tr>
+<td width="50%" valign="top"><a href="components/pebble"><img src="assets/gifs/pebble.gif" alt="Pebble demo" width="100%"></a><br><b><a href="components/pebble">Pebble</a></b> <sub>Vite</sub><br>A dot grows into coloured rings that open the next section.</td>
 <td width="50%" valign="top"><a href="components/prismatic"><img src="assets/gifs/prismatic.gif" alt="Prismatic Lens demo" width="100%"></a><br><b><a href="components/prismatic">Prismatic Lens</a></b> <sub>Vite</sub><br>Images bend and split into colour as they scroll through a WebGL lens.</td>
+</tr>
+<tr>
 <td width="50%" valign="top"><a href="components/timeline"><img src="assets/gifs/timeline.gif" alt="SVG Timeline demo" width="100%"></a><br><b><a href="components/timeline">SVG Timeline</a></b> <sub>Vite</sub><br>A line snakes down the page and springs each service open as it arrives.</td>
 </tr>
 </table>
@@ -85,10 +88,13 @@ python -m http.server 8000
 </tr>
 <tr>
 <td width="50%" valign="top"><a href="components/glitchandgrit-infinite-slider"><img src="assets/gifs/glitchandgrit-infinite-slider.gif" alt="GlitchAndGrit Split Slider demo" width="100%"></a><br><b><a href="components/glitchandgrit-infinite-slider">GlitchAndGrit Split Slider</a></b> <sub>static</sub><br>An infinite slider split in half, each side moving the opposite way.</td>
-<td width="50%" valign="top"><a href="components/gallery"><img src="assets/gifs/gallery.gif" alt="3D Orb Gallery demo" width="100%"></a><br><b><a href="components/gallery">3D Orb Gallery</a></b> <sub>Vite</sub><br>A draggable globe of images that always face you.</td>
+<td width="50%" valign="top"><a href="components/sleepless"><img src="assets/gifs/sleepless.gif" alt="Sleepless demo" width="100%"></a><br><b><a href="components/sleepless">Sleepless</a></b> <sub>static</sub><br>A cut block of a city you turn like a clock; one full turn is a day, and a click dives into the street.</td>
 </tr>
 <tr>
+<td width="50%" valign="top"><a href="components/gallery"><img src="assets/gifs/gallery.gif" alt="3D Orb Gallery demo" width="100%"></a><br><b><a href="components/gallery">3D Orb Gallery</a></b> <sub>Vite</sub><br>A draggable globe of images that always face you.</td>
 <td width="50%" valign="top"><a href="components/infinite-slider"><img src="assets/gifs/infinite-slider.gif" alt="Infinite 3D Slider demo" width="100%"></a><br><b><a href="components/infinite-slider">Infinite 3D Slider</a></b> <sub>Vite</sub><br>Cards fly past the camera while the next arrives from depth.</td>
+</tr>
+<tr>
 <td width="50%" valign="top"><a href="components/oryzo"><img src="assets/gifs/oryzo.gif" alt="Oryzo Lens Slider demo" width="100%"></a><br><b><a href="components/oryzo">Oryzo Lens Slider</a></b> <sub>Vite</sub><br>A fixed centre frame swaps images as thumbnails track alongside.</td>
 </tr>
 </table>
@@ -118,7 +124,10 @@ python -m http.server 8000
 <td width="50%" valign="top"><a href="components/pocket"><img src="assets/gifs/pocket.gif" alt="Pocket demo" width="100%"></a><br><b><a href="components/pocket">Pocket</a></b> <sub>static</sub><br>Three island worlds you touch to burn, bloom or freeze into their other side; click to flip the whole page.</td>
 </tr>
 <tr>
+<td width="50%" valign="top"><a href="components/touch-grass"><img src="assets/gifs/touch-grass.gif" alt="Touch Grass demo" width="100%"></a><br><b><a href="components/touch-grass">Touch Grass</a></b> <sub>static</sub><br>Reach through a glowing desk window into a meadow; your hand turns to glass and parts the grass.</td>
 <td width="50%" valign="top"><a href="components/sticker"><img src="assets/gifs/sticker.gif" alt="Sticker Trail demo" width="100%"></a><br><b><a href="components/sticker">Sticker Trail</a></b> <sub>Next.js</sub><br>Moving the cursor flings stickers in its direction.</td>
+</tr>
+<tr>
 <td width="50%" valign="top"><a href="components/weight-hover"><img src="assets/gifs/weight-hover.gif" alt="Font-Weight Hover demo" width="100%"></a><br><b><a href="components/weight-hover">Font-Weight Hover</a></b> <sub>Vite</sub><br>Letters near the cursor lose weight and turn serif.</td>
 </tr>
 </table>
@@ -187,4 +196,4 @@ python tools/build_readme.py
 
 `tools/record.py` is written for Windows.
 
-All components except Pocket are based on tutorials by Codegrid. See [CREDITS.md](CREDITS.md).
+All components except Pocket, Touch Grass, Sleepless and Contact are based on tutorials by Codegrid. See [CREDITS.md](CREDITS.md).
