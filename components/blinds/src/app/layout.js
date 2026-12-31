@@ -1,7 +1,7 @@
 import "./globals.css";
 
 export const metadata = {
-  title: "Image Reveal Animation | Codegrid",
+  title: "Image Reveal Animation",
   description: "A scroll-triggered image reveal built with GSAP and Next.js.",
 };
 

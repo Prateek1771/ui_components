@@ -1,4 +1,4 @@
-import puppeteer from "/workspace/codegrid/node_modules/puppeteer-core/lib/esm/puppeteer/puppeteer-core.js";
+import puppeteer from "/workspace/node_modules/puppeteer-core/lib/esm/puppeteer/puppeteer-core.js";
 const b = await puppeteer.launch({ executablePath: "/usr/bin/google-chrome", headless: "new", args: ["--no-sandbox","--force-device-scale-factor=1"] });
 const p = await b.newPage();
 await p.setViewport({ width: 1440, height: 900 });

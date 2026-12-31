@@ -7,9 +7,9 @@ const geistSans = Geist({
 });
 
 export const metadata = {
-  title: "Cursor Image Trail | Codegrid",
+  title: "Cursor Image Trail",
   description:
-    "A sticker image trail that follows your cursor, built with Next.js and GSAP | Codegrid",
+    "A sticker image trail that follows your cursor, built with Next.js and GSAP",
 };
 
 export default function RootLayout({ children }) {
