@@ -1,0 +1,199 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Helvetica Neue", Arial, sans-serif;
+  background: #0b1a1a;
+  color: #fff;
+  overflow-x: hidden;
+}
+
+img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.page {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  background: #0b1a1a;
+  overflow: hidden;
+}
+
+.nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  padding: 1.5rem 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 2;
+}
+
+.logo {
+  color: #f00;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+
+.nav-toggle {
+  background: #f00;
+  color: #fff;
+  border: none;
+  padding: 0.5rem 0.9rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+}
+
+.hero {
+  position: relative;
+  height: 100vh;
+}
+
+.hero h1 {
+  position: absolute;
+  left: 1rem;
+  bottom: 0.5rem;
+  font-size: 18vw;
+  line-height: 0.8;
+  color: #f00;
+  letter-spacing: -0.04em;
+}
+
+.menu {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  background: #0b1a1a;
+  color: #fff;
+  z-index: 5;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.menu-revealer-1,
+.menu-revealer-2 {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.menu-revealer-1 > div,
+.menu-revealer-2 > div {
+  width: 100%;
+  height: 100%;
+  background: #0b1a1a;
+  clip-path: polygon(0% 0%, 0% 0%, 0% 0%, 0% 0%);
+}
+
+.menu-container {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  padding: 1.5rem 2rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.menu-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.8rem;
+}
+
+.menu-footer-logo {
+  width: 20rem;
+  color: #f00;
+  font-weight: 700;
+  text-decoration: none;
+  clip-path: polygon(100% 0%, 100% 0%, 0% 0%, 0% 0%);
+}
+
+.menu-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 7.5rem;
+  padding: 4rem 0;
+}
+
+.menu-item {
+  display: flex;
+  gap: 2.5rem;
+  align-items: center;
+}
+
+.menu-item > div {
+  flex: 1;
+  display: flex;
+}
+
+.menu-item-index {
+  justify-content: center;
+  clip-path: polygon(0% 0%, 0% 100%, 0% 100%, 0% 0%);
+}
+
+.menu-item-media {
+  max-width: 600px;
+  aspect-ratio: 16/9;
+  clip-path: polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%);
+  overflow: hidden;
+}
+
+.menu-item-copy {
+  flex-direction: column;
+  gap: 0.625rem;
+  clip-path: polygon(0% 0%, 0% 100%, 0% 100%, 0% 0%);
+}
+
+.menu-item-copy h2 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  font-size: 2.4rem;
+  font-style: italic;
+}
+
+.menu-item-copy p {
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
+/* transcribed from the video: the responsive block at the end of styles.css */
+@media (max-width: 1000px) {
+  .menu-container {
+    padding: 10rem 2.5rem;
+  }
+
+  .menu-items-list {
+    width: 100%;
+  }
+
+  .menu-item {
+    flex-direction: column;
+  }
+
+  .menu-item-copy {
+    align-items: center;
+  }
+}

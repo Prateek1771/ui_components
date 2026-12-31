@@ -1,0 +1,172 @@
+@import url("https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,100..900;1,100..900&display=swap");
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --ink: #0a0a0a;
+  --paper: #f2f0ec;
+}
+
+html { background: var(--ink); }
+
+body {
+  font-family: "Archivo", sans-serif;
+  color: var(--paper);
+  background: var(--ink);
+  cursor: none;
+}
+
+/* ---------- custom dot cursor ---------- */
+.cursor-dot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #111;
+  mix-blend-mode: difference;
+  pointer-events: none;
+  z-index: 100;
+  transform: translate(-50%, -50%);
+}
+
+/* ---------- clients ---------- */
+.clients {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3rem;
+  padding: 4rem 5vw;
+}
+
+.clients-title {
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 600;
+  opacity: 0.6;
+}
+
+.clients-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: #1c1c1c;
+  border: 1px solid #1c1c1c;
+}
+
+.clients-grid span {
+  background: var(--paper);
+  color: #9a9a9a;
+  display: grid;
+  place-items: center;
+  min-height: 170px;
+  font-size: 1.6rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.clients-grid span.mark { font-size: 2.4rem; color: #111; }
+
+/* ---------- the deck ---------- */
+.deck {
+  position: relative;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.deck-label {
+  position: absolute;
+  top: 4rem;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 600;
+  z-index: 20;
+}
+
+.deck-stage {
+  position: absolute;
+  inset: 0;
+}
+
+.card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(86vw, 1200px);
+  height: min(58vh, 420px);
+  margin-top: calc(min(58vh, 420px) / -2);
+  margin-left: calc(min(86vw, 1200px) / -2);
+  border-radius: 10px;
+  display: grid;
+  grid-template-columns: 1fr 0.42fr;
+  gap: 2rem;
+  padding: 1.8rem 2rem;
+  color: #0a0a0a;
+  will-change: transform;
+  transform-origin: center;
+}
+
+.card-top {
+  display: flex;
+  gap: 3rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-weight: 700;
+  align-self: start;
+}
+
+.card-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.card-title {
+  font-size: clamp(2rem, 5vw, 4.2rem);
+  line-height: 0.9;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  font-weight: 800;
+}
+
+.card-desc {
+  font-size: 0.78rem;
+  line-height: 1.25;
+  font-weight: 700;
+  text-transform: uppercase;
+  max-width: 26ch;
+  margin-top: 1.4rem;
+}
+
+.card-media {
+  border-radius: 4px;
+  background-size: cover;
+  background-position: center;
+}
+
+.card-inner {
+  display: contents;
+}
+
+.outro {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  font-size: 0.8rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+@media (max-width: 800px) {
+  .card { grid-template-columns: 1fr; height: auto; margin-top: -34vh; }
+  .card-media { height: 140px; }
+}

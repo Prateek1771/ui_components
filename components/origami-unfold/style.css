@@ -1,0 +1,133 @@
+@import url("https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,100..900;1,100..900&display=swap");
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --paper: #e8e6e1;
+  --ink: #0a0a0a;
+}
+
+html { background: var(--paper); }
+
+body {
+  font-family: "Archivo", sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  cursor: none;
+}
+
+.cursor-dot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #0a0a0a;
+  mix-blend-mode: difference;
+  pointer-events: none;
+  z-index: 100;
+  transform: translate(-50%, -50%);
+}
+
+/* ---------- logos ---------- */
+.logos {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2.5rem;
+  padding: 3rem 4vw;
+}
+
+.logos-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  background: #eceae5;
+}
+
+.logos-grid span {
+  display: grid;
+  place-items: center;
+  min-height: 165px;
+  background: #f3f1ec;
+  color: #a9a7a2;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.logos-grid span.mark { font-size: 2.4rem; color: #111; }
+
+.fin {
+  text-align: center;
+  font-size: 0.82rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.fin a { color: var(--ink); }
+
+/* ---------- the unfolding headline ---------- */
+.unfold {
+  height: 100svh;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  perspective: 900px;
+}
+
+.headline {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 0.86;
+  font-size: clamp(3rem, 12vw, 10rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  transform-style: preserve-3d;
+}
+
+.line { display: flex; perspective: 700px; }
+
+/* each character is a stack of two halves that fold around a horizontal crease */
+.letter {
+  position: relative;
+  display: inline-block;
+  transform-style: preserve-3d;
+}
+
+.letter .half {
+  display: block;
+  backface-visibility: hidden;
+  will-change: transform;
+}
+
+.letter .bottom {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(50% 0 0 0);
+  transform-origin: 50% 50%;
+}
+
+.letter .top { clip-path: inset(0 0 50% 0); transform-origin: 50% 50%; }
+
+.unfold-hint {
+  position: absolute;
+  bottom: 2.2rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  opacity: 0.55;
+}
+
+.outro {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  font-size: 0.8rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}

@@ -1,0 +1,25 @@
+# dependencies and build output
+node_modules/
+.next/
+dist/
+out/
+next-env.d.ts
+*.tsbuildinfo
+__pycache__/
+
+# logs, local settings, OS files
+*.log
+.env*
+!.env.example
+.vercel/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# recording tools: downloaded ffmpeg and previews
+tools/ffmpeg/
+tools/logs/
+
+# local source material (already extracted to components/)
+code_files/
+assets/samples/

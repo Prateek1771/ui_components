@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000">
+  <rect width="1000" height="1000" fill="#0f0f0f"/>
+  <text x="500" y="500" fill="#ff5c00" font-family="Arial Black, Helvetica, sans-serif" font-weight="900"
+        font-size="300" text-anchor="middle" dominant-baseline="central"
+        textLength="960" lengthAdjust="spacingAndGlyphs">FORM AND VOID</text>
+</svg>
