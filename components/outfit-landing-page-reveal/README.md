@@ -10,4 +10,4 @@ A stack of images builds up, then resolves into the headline.
 python -m http.server 8000
 ```
 
-Based on tutorials by Codegrid. See [CREDITS.md](../../CREDITS.md).
+Based on tutorials by [Codegrid](https://www.youtube.com/@codegrid).

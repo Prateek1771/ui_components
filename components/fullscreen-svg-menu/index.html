@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Clikd — Fullscreen SVG Menu</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@300..700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <section class="hero">
+      <img src="./public/hero.jpg" alt="Hero" />
+    </section>
+
+    <nav>
+      <div class="nav-logo">
+        <a href="#" aria-label="Home"><img src="./public/logo.svg" alt="Clikd" /></a>
+      </div>
+
+      <div class="nav-toggle">
+        <p class="nav-toggle-menu">Menu</p>
+        <p class="nav-toggle-close">Close</p>
+      </div>
+
+      <div class="menu">
+        <svg id="menu-svg" viewBox="0 0 1200 800" preserveAspectRatio="none">
+          <path id="menu-path" d="M 0 0 L 0 0 Q 600 0 1200 0 L 1200 0 Z"></path>
+        </svg>
+
+        <div class="menu-logo">
+          <img src="./public/logo.svg" alt="Clikd" />
+        </div>
+
+        <div class="menu-footer">
+          <p class="menu-label">Get in touch</p>
+          <a href="mailto:studio@clikd.co">studio@clikd.co</a>
+          <a href="tel:+14379824412">+1 (437) 982 4412</a>
+          <p>82 Mercer Street</p>
+          <p>Toronto, ON M5V</p>
+        </div>
+
+        <div class="menu-links">
+          <a href="#">work</a>
+          <a href="#">solutions</a>
+          <a href="#">about us</a>
+          <a href="#">insights</a>
+          <a href="#">careers</a>
+          <a href="#">contact</a>
+        </div>
+      </div>
+    </nav>
+
+    <script type="module" src="./script.js"></script>
+  </body>
+</html>

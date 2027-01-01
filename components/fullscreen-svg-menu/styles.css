@@ -1,0 +1,214 @@
+:root {
+  --base-100: #f2f0ec;
+  --base-200: #141414;
+  --accent: #6b3fd4;
+  /* Opaque composite of --accent at 38% over --base-100, so the open overlay
+     reads as one flat lavender regardless of the photo underneath. */
+  --accent-solid: #bfade3;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: var(--base-100);
+  color: var(--base-200);
+  font-family: 'Inter', system-ui, sans-serif;
+  font-weight: 400;
+}
+
+img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+p {
+  font-size: clamp(0.72rem, 0.9vw, 0.9rem);
+  line-height: 1.35;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.hero {
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+}
+
+nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 100;
+}
+
+.nav-logo,
+.menu-logo {
+  position: absolute;
+  top: 2rem;
+  left: 2rem;
+  width: 7rem;
+  height: auto;
+}
+
+.nav-logo a {
+  display: block;
+}
+
+.nav-logo img,
+.menu-logo img {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+.menu-logo {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.nav-toggle {
+  position: absolute;
+  top: 2rem;
+  right: 2rem;
+  color: var(--base-200);
+  cursor: pointer;
+  z-index: 100;
+  padding: 0.5rem;
+}
+
+.nav-logo,
+.nav-toggle {
+  padding: 0.5rem;
+  pointer-events: all;
+}
+
+.nav-toggle p {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.72rem;
+}
+
+.nav-toggle-menu {
+  color: var(--base-200);
+}
+
+.nav-toggle-close {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  opacity: 0;
+}
+
+.menu {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  display: flex;
+  flex-direction: row;
+  gap: 4rem;
+  padding: 2rem;
+  pointer-events: none;
+}
+
+.menu.is-open {
+  pointer-events: auto;
+}
+
+.menu svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+}
+
+.menu svg path {
+  fill: var(--accent-solid);
+  fill-opacity: 1;
+}
+
+.menu-footer {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0.35rem;
+  flex: 0 0 20rem;
+  padding-bottom: 0.5rem;
+  color: var(--base-200);
+}
+
+.menu-label {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: clamp(0.6rem, 0.7vw, 0.7rem);
+  font-weight: 500;
+  color: var(--base-200);
+  margin-bottom: 0.6rem;
+}
+
+.menu-links {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  flex: 1;
+  align-items: flex-start;
+  overflow: visible;
+}
+
+.menu-links a {
+  font-family: 'Archivo Black', 'Inter', sans-serif;
+  font-weight: 900;
+  font-size: clamp(2rem, 4.6vw, 4.2rem);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  color: var(--base-200);
+  overflow: visible;
+}
+
+.menu-footer > *,
+.menu-links a .char {
+  will-change: transform, opacity;
+}
+
+@media (max-width: 768px) {
+  .menu {
+    flex-direction: column-reverse;
+    gap: 2rem;
+    padding: 1.5rem;
+  }
+
+  .menu-footer {
+    flex: 0 0 auto;
+  }
+
+  .menu-links {
+    flex: 1;
+  }
+
+  .nav-logo,
+  .menu-logo {
+    top: 1.5rem;
+    left: 1.5rem;
+    width: 5rem;
+  }
+
+  .nav-toggle {
+    top: 1.5rem;
+    right: 1.5rem;
+  }
+}

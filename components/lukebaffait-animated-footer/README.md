@@ -10,4 +10,4 @@ A footer revealed under the page, with two ASCII hands that light up.
 python -m http.server 8000
 ```
 
-Based on tutorials by Codegrid. See [CREDITS.md](../../CREDITS.md).
+Based on tutorials by [Codegrid](https://www.youtube.com/@codegrid).

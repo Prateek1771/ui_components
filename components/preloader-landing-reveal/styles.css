@@ -1,0 +1,202 @@
+@import url("https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Space+Mono:wght@400;700&display=swap");
+
+:root {
+  --base-100: #ffffff;
+  --base-200: #8a8a8a;
+  --base-300: #000000;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Space Mono", monospace;
+  background: var(--base-300);
+  color: var(--base-100);
+}
+
+h1 {
+  font-family: "Barlow Condensed", sans-serif;
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 0.95;
+  font-size: clamp(3rem, 11vw, 10rem);
+  letter-spacing: -0.01em;
+}
+
+p {
+  font-family: "Space Mono", monospace;
+  font-size: 0.68rem;
+  font-weight: 500;
+  line-height: 1.4;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+h1 .word,
+p .line {
+  display: inline-block;
+  transform: translateY(100%);
+  will-change: transform;
+}
+
+.preloader-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background-color: var(--base-100);
+  color: var(--base-200);
+  z-index: 0;
+}
+
+.pb-row {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  padding: 2rem;
+}
+
+.pb-row:nth-child(2) {
+  align-items: flex-end;
+}
+
+.pb-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.pb-sub-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.pb-logo {
+  width: 2rem;
+  height: auto;
+  padding: 0.35rem;
+  border: 1px dashed var(--base-200);
+  filter: invert(1);
+}
+
+.preloader {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background-color: var(--base-300);
+  color: var(--base-100);
+  clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%);
+  will-change: transform, clip-path;
+  z-index: 2;
+}
+
+.preloader .pb-row:nth-child(2) {
+  align-items: flex-end;
+}
+
+.preloader .pb-row:nth-child(2) .pb-col:first-child {
+  display: flex;
+  flex-direction: row;
+  gap: 4rem;
+  align-items: flex-end;
+}
+
+.preloader-btn {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 14rem;
+  height: 14rem;
+  cursor: pointer;
+}
+
+.svg-strokes,
+.svg-strokes svg,
+.pbpc-logo,
+.pbpc-label {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.svg-strokes,
+.svg-strokes svg {
+  width: 100%;
+  height: 100%;
+  will-change: transform;
+}
+
+.svg-strokes svg circle {
+  fill: none;
+  stroke: var(--base-100);
+  stroke-width: 0.6;
+}
+
+.pbpc-logo {
+  width: 2.5rem;
+  height: auto;
+}
+
+.pbpc-label {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+#outro-label {
+  opacity: 0;
+}
+
+.hero {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--base-300);
+  color: var(--base-100);
+  transform: scale(0.8);
+  will-change: transform;
+  z-index: 1;
+}
+
+.hero .preloader-revealer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: var(--base-100);
+  clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%);
+  will-change: clip-path;
+}
+
+.hero h1 {
+  width: 90%;
+  text-align: center;
+}
+
+@media (max-width: 1000px) {
+  .pb-row .pb-col:nth-child(1),
+  .pb-row .pb-col:nth-child(2),
+  .pb-row .pb-col:nth-child(5) {
+    display: none;
+  }
+}

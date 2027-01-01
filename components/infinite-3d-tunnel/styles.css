@@ -1,0 +1,53 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: #000;
+  overflow: hidden;
+}
+
+img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.spotlight {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: #000;
+  overflow: hidden;
+  perspective: 1000px;
+}
+
+.tunnel {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  transform-style: preserve-3d;
+}
+
+.layer {
+  position: absolute;
+}
+
+.item {
+  position: absolute;
+  width: 180px;
+  height: 220px;
+}
+
+.item-overlay {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: var(--overlay, 1);
+  pointer-events: none;
+}
