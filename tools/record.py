@@ -58,6 +58,8 @@ PLAN = {
     "ascii-image-reveal": LOAD(9),
     "fullscreen-svg-menu": [("wait", .5), ("click", ".nav-toggle"), ("wait", 3), ("click", ".nav-toggle"), ("wait", 2)],
     "preloader-landing-reveal": [("load", 8), ("click", ".preloader-btn"), ("wait", 5)],
+    "squiggle-curtain-menu": [("wait", .5), ("click", ".sc-trigger"), ("wait", 1.3), ("hovers", ".sc-item", 2, 1), ("click", ".sc-item:nth-child(2)"), ("wait", 1.8), ("click", ".sc-trigger"), ("wait", 1.4), ("click", ".sc-trigger"), ("wait", 1.2)],
+    "card-deal": [("wait", .8), ("wheel", 6.5, 1900), ("wait", .6), ("moveto", .3, .4), ("moveto", .7, .6), ("wait", .6)],
     "flock": WANDER, "sticker": WANDER, "weight-hover": WANDER, "mosaic": WANDER,
     "gallery": [("drag", .3, .4, .7, .6), ("wait", 1.5), ("drag", .7, .6, .35, .3), ("wait", 2)],
     "gradient-card-trail": [("wait", 8)],

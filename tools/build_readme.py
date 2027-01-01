@@ -17,6 +17,7 @@ veravandeseyp-scroll-animation|Veravandeseyp Type Wipe|Full-width words squash a
 voltites-scroll-animation|Voltites Spotlight Gallery|The hero image shrinks into a full gallery grid.
 voyeurnverite-scroll-animation|VoyeurVerite Hero|The hero closes to a slit, rotates away and reveals the outro.
 werowallet-scroll-animation|WeroWallet Stroke Drawing|Thick SVG strokes draw themselves across a pinned section.
+card-deal|Card Deal|Cards curl up from below like paper, fill with light and flatten into a grid. React, TypeScript and Tailwind.
 deal-cards|Deal Cards|Service cards are dealt from alternating sides into a stack.
 discovermarket-sticky-cards|Discovermarket Sticky Cards|Sticky cards scale down as the next one slides over.
 flip|Perspective Flip|A card turns in 3D and opens into a fullscreen image.
@@ -64,6 +65,7 @@ decathlon-analog-bloom-menu|Analog Bloom Menu|A cassette deck slides up and fire
 forgeautomotive-menu|ForgeAutomotive Menu|The page tips away in 3D to reveal a menu with rolling letters.
 lukebaffait-animated-footer|LukeBaffait Footer|A footer revealed under the page, with two ASCII hands that light up.
 offcanvas-menu|Off-Canvas Menu|The page drops down to uncover the menu above it.
+squiggle-curtain-menu|Squiggle Curtain Menu|A wavy curtain drops over the page to reveal a menu with ink-line links. React, TypeScript and Tailwind.
 wearecasey-menu|WeAreCasey Menu|Menu words type themselves open from their first letter.
 fullscreen-svg-menu|Fullscreen SVG Menu|A menu that unfolds across the screen with an SVG clip path.
 oscuro-production-menu|Oscuro Production Menu|An editorial fullscreen menu revealed in layered wipes.
@@ -86,6 +88,8 @@ next-clip-mask-page-transition|Clip-Mask Page Transition|The next page opens fro
 obsidianassembly-page-transition|Obsidian Assembly Block Reveal|Cream blocks cover the screen, then peel back on the new page.
 """}
 NOTE = {
+"card-deal": "To use it in your own shadcn project, copy `src/components/ui/card-deal.tsx` into `components/ui`. It needs React and Tailwind, and no other packages. `src/demo.tsx` shows it in use.",
+"squiggle-curtain-menu": "To use it in your own shadcn project, copy `src/components/ui/squiggle-curtain-menu.tsx` into `components/ui`. It needs React 19 and no other packages. `src/demo.tsx` shows it in use.",
 "ascii-logo-interactive-grid": "**Fix applied:** the scramble timer redrew the whole canvas once per character, which brought the page to a crawl. It now leaves drawing to the animation loop.",
 "opera": "Opens directly in a browser. three.js and the fonts load from a CDN, so it needs a connection. The whole theatre, including the marble figure, is generated in code. Arrow keys move between seats; Escape gets up again.",
 "contact": "The fresco is a public-domain scan loaded from Wikimedia, with `fresco.jpg` as the fallback. Without a connection, serve the folder: browsers block reading pixels from local files, so the ID cards would have no effects.",
@@ -98,7 +102,7 @@ NOTE = {
 **dict.fromkeys(("buckssauce-landing-page-reveal", "grid-deformation-effect", "voltites-scroll-animation", "voyeurnverite-scroll-animation"),
  "**Added:** a `package.json`, so it now runs with `npm install && npm run dev`."),
 }
-OWN = ("pocket", "touch-grass", "sleepless", "contact", "opera")   # not from the tutorials
+OWN = ("pocket", "touch-grass", "sleepless", "contact", "opera", "squiggle-curtain-menu", "card-deal")   # not from the tutorials
 CREDIT = "Based on tutorials by [Codegrid](https://www.youtube.com/@codegrid)."
 rows = {t: [l.split("|") for l in b.strip().splitlines()] for t, b in G.items()}
 names = [r[0] for v in rows.values() for r in v]
@@ -152,6 +156,6 @@ python tools/build_readme.py
 
 `tools/record.py` is written for Windows.
 """)
-out.append(CREDIT.replace("Based", "All components except Pocket, Touch Grass, Sleepless, Contact and Opera are based") + "\n")
+out.append(CREDIT.replace("Based", "All components except Pocket, Touch Grass, Sleepless, Contact, Opera, Squiggle Curtain Menu and Card Deal are based") + "\n")
 open(os.path.join(ROOT, "README.md"), "w", encoding="utf8", newline="\n").write("\n".join(out))
 print(len(names), "components; missing GIFs:", missing)

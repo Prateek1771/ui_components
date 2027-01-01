@@ -1,6 +1,6 @@
 # UI Components
 
-71 animated web components: scroll effects, sliders, hover effects, menus, landing page reveals and page transitions. Each folder in `components/` is a standalone project.
+73 animated web components: scroll effects, sliders, hover effects, menus, landing page reveals and page transitions. Each folder in `components/` is a standalone project.
 
 ## Run a component
 
@@ -19,10 +19,10 @@ python -m http.server 8000
 
 ## Contents
 
-- [Scroll animations](#scroll-animations) (24)
+- [Scroll animations](#scroll-animations) (25)
 - [Sliders and galleries](#sliders-and-galleries) (11)
 - [Hover and cursor effects](#hover-and-cursor-effects) (16)
-- [Menus and footers](#menus-and-footers) (7)
+- [Menus and footers](#menus-and-footers) (8)
 - [Landing page reveals](#landing-page-reveals) (10)
 - [Page transitions](#page-transitions) (3)
 
@@ -58,23 +58,26 @@ python -m http.server 8000
 <td width="50%" valign="top"><a href="components/werowallet-scroll-animation"><img src="assets/gifs/werowallet-scroll-animation.gif" alt="WeroWallet Stroke Drawing demo" width="100%"></a><br><b><a href="components/werowallet-scroll-animation">WeroWallet Stroke Drawing</a></b> <sub>static</sub><br>Thick SVG strokes draw themselves across a pinned section.</td>
 </tr>
 <tr>
+<td width="50%" valign="top"><a href="components/card-deal"><img src="assets/gifs/card-deal.gif" alt="Card Deal demo" width="100%"></a><br><b><a href="components/card-deal">Card Deal</a></b> <sub>Vite</sub><br>Cards curl up from below like paper, fill with light and flatten into a grid. React, TypeScript and Tailwind.</td>
 <td width="50%" valign="top"><a href="components/deal-cards"><img src="assets/gifs/deal-cards.gif" alt="Deal Cards demo" width="100%"></a><br><b><a href="components/deal-cards">Deal Cards</a></b> <sub>Vite</sub><br>Service cards are dealt from alternating sides into a stack.</td>
+</tr>
+<tr>
 <td width="50%" valign="top"><a href="components/discovermarket-sticky-cards"><img src="assets/gifs/discovermarket-sticky-cards.gif" alt="Discovermarket Sticky Cards demo" width="100%"></a><br><b><a href="components/discovermarket-sticky-cards">Discovermarket Sticky Cards</a></b> <sub>Vite</sub><br>Sticky cards scale down as the next one slides over.</td>
-</tr>
-<tr>
 <td width="50%" valign="top"><a href="components/flip"><img src="assets/gifs/flip.gif" alt="Perspective Flip demo" width="100%"></a><br><b><a href="components/flip">Perspective Flip</a></b> <sub>Vite</sub><br>A card turns in 3D and opens into a fullscreen image.</td>
+</tr>
+<tr>
 <td width="50%" valign="top"><a href="components/origami-unfold"><img src="assets/gifs/origami-unfold.gif" alt="Origami Unfold demo" width="100%"></a><br><b><a href="components/origami-unfold">Origami Unfold</a></b> <sub>Vite</sub><br>Headline letters unfold along a crease, one at a time.</td>
-</tr>
-<tr>
 <td width="50%" valign="top"><a href="components/contact"><img src="assets/gifs/contact.gif" alt="Contact demo" width="100%"></a><br><b><a href="components/contact">Contact</a></b> <sub>static</sub><br>A machine tracks the two hands in the Creation of Adam and closes the gap as you scroll, until they spark.</td>
+</tr>
+<tr>
 <td width="50%" valign="top"><a href="components/pebble"><img src="assets/gifs/pebble.gif" alt="Pebble demo" width="100%"></a><br><b><a href="components/pebble">Pebble</a></b> <sub>Vite</sub><br>A dot grows into coloured rings that open the next section.</td>
-</tr>
-<tr>
 <td width="50%" valign="top"><a href="components/prismatic"><img src="assets/gifs/prismatic.gif" alt="Prismatic Lens demo" width="100%"></a><br><b><a href="components/prismatic">Prismatic Lens</a></b> <sub>Vite</sub><br>Images bend and split into colour as they scroll through a WebGL lens.</td>
-<td width="50%" valign="top"><a href="components/sticky-cards-flip"><img src="assets/gifs/sticky-cards-flip.gif" alt="Sticky Cards Flip demo" width="100%"></a><br><b><a href="components/sticky-cards-flip">Sticky Cards Flip</a></b> <sub>Vite</sub><br>Cards slide in, flip over in place and leave as you scroll.</td>
 </tr>
 <tr>
+<td width="50%" valign="top"><a href="components/sticky-cards-flip"><img src="assets/gifs/sticky-cards-flip.gif" alt="Sticky Cards Flip demo" width="100%"></a><br><b><a href="components/sticky-cards-flip">Sticky Cards Flip</a></b> <sub>Vite</sub><br>Cards slide in, flip over in place and leave as you scroll.</td>
 <td width="50%" valign="top"><a href="components/wavy-image-scroll"><img src="assets/gifs/wavy-image-scroll.gif" alt="Wavy Image Scroll demo" width="100%"></a><br><b><a href="components/wavy-image-scroll">Wavy Image Scroll</a></b> <sub>Vite</sub><br>A column of images sways into a wave as it scrolls by.</td>
+</tr>
+<tr>
 <td width="50%" valign="top"><a href="components/timeline"><img src="assets/gifs/timeline.gif" alt="SVG Timeline demo" width="100%"></a><br><b><a href="components/timeline">SVG Timeline</a></b> <sub>Vite</sub><br>A line snakes down the page and springs each service open as it arrives.</td>
 </tr>
 </table>
@@ -159,10 +162,11 @@ python -m http.server 8000
 <td width="50%" valign="top"><a href="components/offcanvas-menu"><img src="assets/gifs/offcanvas-menu.gif" alt="Off-Canvas Menu demo" width="100%"></a><br><b><a href="components/offcanvas-menu">Off-Canvas Menu</a></b> <sub>Vite</sub><br>The page drops down to uncover the menu above it.</td>
 </tr>
 <tr>
+<td width="50%" valign="top"><a href="components/squiggle-curtain-menu"><img src="assets/gifs/squiggle-curtain-menu.gif" alt="Squiggle Curtain Menu demo" width="100%"></a><br><b><a href="components/squiggle-curtain-menu">Squiggle Curtain Menu</a></b> <sub>Vite</sub><br>A wavy curtain drops over the page to reveal a menu with ink-line links. React, TypeScript and Tailwind.</td>
 <td width="50%" valign="top"><a href="components/wearecasey-menu"><img src="assets/gifs/wearecasey-menu.gif" alt="WeAreCasey Menu demo" width="100%"></a><br><b><a href="components/wearecasey-menu">WeAreCasey Menu</a></b> <sub>Vite</sub><br>Menu words type themselves open from their first letter.</td>
-<td width="50%" valign="top"><a href="components/fullscreen-svg-menu"><img src="assets/gifs/fullscreen-svg-menu.gif" alt="Fullscreen SVG Menu demo" width="100%"></a><br><b><a href="components/fullscreen-svg-menu">Fullscreen SVG Menu</a></b> <sub>Vite</sub><br>A menu that unfolds across the screen with an SVG clip path.</td>
 </tr>
 <tr>
+<td width="50%" valign="top"><a href="components/fullscreen-svg-menu"><img src="assets/gifs/fullscreen-svg-menu.gif" alt="Fullscreen SVG Menu demo" width="100%"></a><br><b><a href="components/fullscreen-svg-menu">Fullscreen SVG Menu</a></b> <sub>Vite</sub><br>A menu that unfolds across the screen with an SVG clip path.</td>
 <td width="50%" valign="top"><a href="components/oscuro-production-menu"><img src="assets/gifs/oscuro-production-menu.gif" alt="Oscuro Production Menu demo" width="100%"></a><br><b><a href="components/oscuro-production-menu">Oscuro Production Menu</a></b> <sub>Vite</sub><br>An editorial fullscreen menu revealed in layered wipes.</td>
 </tr>
 </table>
@@ -217,4 +221,4 @@ python tools/build_readme.py
 
 `tools/record.py` is written for Windows.
 
-All components except Pocket, Touch Grass, Sleepless, Contact and Opera are based on tutorials by [Codegrid](https://www.youtube.com/@codegrid).
+All components except Pocket, Touch Grass, Sleepless, Contact, Opera, Squiggle Curtain Menu and Card Deal are based on tutorials by [Codegrid](https://www.youtube.com/@codegrid).
